@@ -1,0 +1,47 @@
+@page "/checkout"
+@model RecuperatusPact.Pages.CheckoutModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redirecting to checkout — Recuperatus PACT</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .message {
+            text-align: center;
+            color: rgba(255,255,255,0.5);
+            font-size: 0.95rem;
+        }
+        .message a {
+            color: #E8C84A;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="message">
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <p>@Model.ErrorMessage</p>
+            <p style="margin-top:1rem"><a href="/pricing">← Back to pricing</a></p>
+        }
+        else
+        {
+            <p>Redirecting to checkout…</p>
+        }
+    </div>
+</body>
+</html>

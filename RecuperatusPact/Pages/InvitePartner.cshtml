@@ -1,0 +1,304 @@
+﻿@page "/invite-partner"
+@model RecuperatusPact.Pages.InvitePartnerModel
+@{
+    ViewData["Title"] = "Invite a Partner";
+    Layout = null; // No shared layout for this page
+
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invite a Partner — Recuperatus PACT</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            align-items: center;
+        }
+
+            .nav a {
+                color: rgba(255,255,255,0.5);
+                font-size: 0.85rem;
+                text-decoration: none;
+            }
+
+                .nav a:hover {
+                    color: white;
+                }
+
+            .nav .logo {
+                color: #E8C84A;
+                font-weight: 500;
+                font-size: 1rem;
+                margin-right: auto;
+            }
+
+        h1 {
+            font-size: 1.4rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 2rem;
+        }
+
+        .pact-context {
+            background: rgba(255,255,255,0.04);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+            .pact-context p {
+                font-size: 0.78rem;
+                color: rgba(255,255,255,0.45);
+                margin-bottom: 4px;
+            }
+
+            .pact-context strong {
+                font-size: 1rem;
+                font-weight: 500;
+            }
+
+        .form-card {
+            background: rgba(255,255,255,0.05);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+            .field label {
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: rgba(255,255,255,0.45);
+            }
+
+            .field input {
+                background: rgba(255,255,255,0.07);
+                border: 1px solid rgba(255,255,255,0.12);
+                border-radius: 0.5rem;
+                color: white;
+                padding: 0.6rem 0.85rem;
+                font-size: 0.95rem;
+                font-family: 'Segoe UI', sans-serif;
+                outline: none;
+                width: 100%;
+            }
+
+                .field input:focus {
+                    border-color: #3333CC;
+                }
+
+            .field .hint {
+                font-size: 0.75rem;
+                color: rgba(255,255,255,0.3);
+            }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .btn {
+            background: #3333CC;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.7rem 1.5rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+            .btn:hover {
+                background: #2222AA;
+            }
+
+        .btn-ghost {
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+            .btn-ghost:hover {
+                color: white;
+            }
+
+        .error {
+            background: rgba(255,80,80,0.12);
+            border: 0.5px solid rgba(255,80,80,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            color: #ff9090;
+        }
+
+        .success {
+            background: rgba(80,200,120,0.12);
+            border: 0.5px solid rgba(80,200,120,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            color: #90ffb0;
+        }
+
+        .info-box {
+            background: rgba(232,200,74,0.08);
+            border: 0.5px solid rgba(232,200,74,0.25);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.82rem;
+            color: rgba(232,200,74,0.8);
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <span class="logo">Recuperatus PACT</span>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout">Sign out</a>
+        </div>
+
+        <h1>Invite an accountability partner</h1>
+        <p class="subtitle">They'll be able to see your progress and cheer you on.</p>
+
+        @if (Model.Pact != null)
+        {
+            <div class="pact-context">
+                <p>Inviting a partner for</p>
+                <strong>@Model.Pact.Title</strong>
+            </div>
+        }
+
+        @if (Model.IsPactPrivate)
+        {
+            <div style="background:rgba(255,255,255,0.04); border:0.5px solid rgba(255,255,255,0.12); border-radius:0.75rem; padding:1.25rem 1.5rem; margin-bottom:1.25rem;">
+                <p style="color:rgba(255,255,255,0.8); font-weight:500; margin-bottom:0.5rem;">
+                    🔒 This PACT is set to Private
+                </p>
+                <p style="color:rgba(255,255,255,0.55); font-size:0.9rem; line-height:1.55; margin-bottom:1rem;">
+                    You can't invite an accountability partner to a private PACT.
+                    Change the visibility to <strong>Partners</strong> or <strong>Public</strong>
+                    first, then come back to invite someone.
+                </p>
+                <a href="/pact/@Model.PactId"
+                   style="background:rgba(255,255,255,0.08); color:white; text-decoration:none; padding:0.6rem 1.25rem; border-radius:0.5rem; font-size:0.875rem;">
+                    Change visibility →
+                </a>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="error" style="margin-bottom:1rem;">@Model.ErrorMessage</div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+        {
+            <div class="success" style="margin-bottom:1rem;">
+                @Model.SuccessMessage
+                <br />
+                <a href="/dashboard" style="color:#90ffb0; margin-top:0.5rem; display:inline-block;">
+                    ← Back to dashboard
+                </a>
+            </div>
+        }
+
+        @if (Model.IsAtPartnerCap && string.IsNullOrEmpty(Model.SuccessMessage))
+        {
+            <div style="background:rgba(232,200,74,0.1); border:0.5px solid rgba(232,200,74,0.3); border-radius:0.75rem; padding:1.25rem 1.5rem; margin-bottom:1.25rem;">
+                <p style="color:#E8C84A; font-weight:500; margin-bottom:0.5rem;">
+                    This PACT is at the @Model.PlanDisplayName plan's partner limit
+                    (@Model.CurrentPartnerCount / @Model.MaxPartnersPerPact).
+                </p>
+                <p style="color:rgba(255,255,255,0.7); font-size:0.9rem; line-height:1.55; margin-bottom:1rem;">
+                    Make the PACT Promise to invite unlimited accountability partners
+                    free for the next 3 months.
+                </p>
+                <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                    <a href="/take-promise"
+                       style="background:#E8C84A; color:#1a1a2e; text-decoration:none; padding:0.6rem 1.25rem; border-radius:0.5rem; font-size:0.875rem; font-weight:500;">
+                        Make the PACT Promise →
+                    </a>
+                    <a href="/dashboard"
+                       style="background:rgba(255,255,255,0.08); color:white; text-decoration:none; padding:0.6rem 1.25rem; border-radius:0.5rem; font-size:0.875rem;">
+                        Back to dashboard
+                    </a>
+                </div>
+            </div>
+        }
+
+        @if (string.IsNullOrEmpty(Model.SuccessMessage) && !Model.IsAtPartnerCap && !Model.IsPactPrivate)
+        {
+            <form method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="PactId" value="@Model.PactId" />
+                <div class="form-card">
+                    <div class="info-box">
+                        Your partner will receive an email invitation. If they don't have
+                        a Recuperatus PACT account yet, they'll be guided to create one free.
+                        You don't need to wait for a diagnosis to start living well.
+                    </div>
+                    <div class="field">
+                        <label>Partner's email address</label>
+                        <input type="email"
+                               name="InviteeEmail"
+                               value="@Model.InviteeEmail"
+                               placeholder="friend@example.com"
+                               required />
+                        <span class="hint">
+                            They'll only be able to see this PACT, not your others.
+                        </span>
+                    </div>
+                    <div class="actions">
+                        <a href="/dashboard" class="btn-ghost">Cancel</a>
+                        <button type="submit" class="btn">Send invite</button>
+                    </div>
+                </div>
+            </form>
+        }
+    </div>
+</body>
+</html>

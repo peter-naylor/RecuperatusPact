@@ -1,0 +1,332 @@
+@page "/p/{id}"
+@model RecuperatusPact.Pages.PublicPactModel
+@{
+    ViewData["Title"] = Model.IsAvailable
+        ? $"{Model.PactTitle} — Recuperatus PACT"
+        : "PACT Not Available — Recuperatus";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+
+    @* Open Graph tags so sharing on social media looks good *@
+    @if (Model.IsAvailable)
+    {
+        <meta property="og:title"       content="@Model.OwnerDisplayName's PACT: @Model.PactTitle" />
+        <meta property="og:description" content="@Model.CompletedDays days completed · @Model.CompletionRate% rate · @Model.BestStreak-day best streak. Follow their progress on Recuperatus PACT." />
+        <meta property="og:url"         content="@Model.ShareUrl" />
+        <meta property="og:type"        content="website" />
+        <meta name="twitter:card"       content="summary" />
+    }
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---- top bar ---- */
+        .top-bar {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 0.5px solid rgba(255,255,255,0.07);
+        }
+        .logo {
+            color: #E8C84A;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+        .top-cta {
+            background: #3333CC;
+            color: white;
+            text-decoration: none;
+            padding: 0.4rem 0.9rem;
+            border-radius: 0.4rem;
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+        .top-cta:hover { background: #2222AA; }
+
+        /* ---- main content ---- */
+        .content {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 2.5rem 1.5rem 3rem;
+        }
+        .card-wrap {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        /* ---- owner line ---- */
+        .owner-line {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.45);
+            margin-bottom: 0.5rem;
+        }
+        .owner-line strong {
+            color: rgba(255,255,255,0.75);
+        }
+
+        /* ---- header card ---- */
+        .header-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+        .attribute-badge {
+            display: inline-block;
+            background: rgba(51,51,204,0.3);
+            border: 1px solid rgba(51,51,204,0.5);
+            color: #a0a0ff;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.6rem;
+            border-radius: 99px;
+            margin-bottom: 0.75rem;
+        }
+        .pact-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #E8C84A;
+            margin-bottom: 0.5rem;
+            line-height: 1.25;
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 0.18rem 0.6rem;
+            border-radius: 99px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+        .status-completed { background: rgba(52,211,153,0.15); color: #34d399; }
+        .status-active    { background: rgba(51,51,204,0.2);   color: #a0a0ff; }
+        .pact-meta {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: 0.25rem;
+        }
+
+        /* ---- stats grid ---- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 0.75rem;
+            padding: 1rem 0.75rem;
+            text-align: center;
+        }
+        .stat-num {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #E8C84A;
+            line-height: 1;
+        }
+        .stat-unit {
+            font-size: 1rem;
+        }
+        .stat-label {
+            font-size: 0.68rem;
+            color: rgba(255,255,255,0.38);
+            margin-top: 0.35rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* ---- CTA card ---- */
+        .cta-card {
+            background: rgba(51,51,204,0.1);
+            border: 1px solid rgba(51,51,204,0.25);
+            border-radius: 1rem;
+            padding: 1.25rem 1.5rem;
+            text-align: center;
+        }
+        .cta-card p {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        .cta-btn {
+            display: inline-block;
+            background: #3333CC;
+            color: white;
+            text-decoration: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .cta-btn:hover { background: #2222AA; }
+
+        /* ---- unavailable card ---- */
+        .unavail-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 1rem;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+        .unavail-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        .unavail-card h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            color: rgba(255,255,255,0.8);
+        }
+        .unavail-card p {
+            font-size: 0.875rem;
+            color: rgba(255,255,255,0.4);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        .unavail-card a {
+            color: #E8C84A;
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+        .unavail-card a:hover { text-decoration: underline; }
+
+        /* ---- footer ---- */
+        .footer {
+            padding: 1rem 1.5rem;
+            text-align: center;
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.2);
+            border-top: 0.5px solid rgba(255,255,255,0.06);
+        }
+        .footer a {
+            color: rgba(232,200,74,0.6);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="/" class="logo">Recuperatus PACT</a>
+        <a href="/register" class="top-cta">Start your own PACT →</a>
+    </div>
+
+    <div class="content">
+        @if (!Model.IsAvailable)
+        {
+            <div class="unavail-card">
+                <div class="unavail-icon">🔒</div>
+                <h2>This PACT is no longer available</h2>
+                <p>
+                    The owner may have changed their privacy settings or removed
+                    their PACT. Public links only work while the owner has
+                    chosen to share their progress.
+                </p>
+                <a href="/register">Start your own PACT →</a>
+            </div>
+        }
+        else
+        {
+            <div class="card-wrap">
+
+                <p class="owner-line">
+                    <strong>@Model.OwnerDisplayName</strong>'s PACT
+                </p>
+
+                <div class="header-card">
+                    @if (!string.IsNullOrEmpty(Model.AttributeLetter))
+                    {
+                        <div class="attribute-badge">
+                            @Model.AttributeLetter — @Model.AttributeFullName
+                        </div>
+                    }
+                    <div class="pact-title">
+                        @Model.PactTitle
+                        <span class="status-pill @(Model.IsCompleted ? "status-completed" : "status-active")">
+                            @(Model.IsCompleted ? "Completed" : "Active")
+                        </span>
+                    </div>
+                    <div class="pact-meta">
+                        @Model.FrequencyValue× @Model.FrequencyLabel
+                        @if (DateTime.TryParse(Model.StartDate, out var sd))
+                        {
+                            <span> · Started @sd.ToString("d MMM yyyy")</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-num">@Model.CompletedDays</div>
+                        <div class="stat-label">Days done</div>
+                    </div>
+                    @if (Model.IsCompleted)
+                    {
+                        <div class="stat-card">
+                            <div class="stat-num">
+                                @Model.CompletionRate<span class="stat-unit">%</span>
+                            </div>
+                            <div class="stat-label">Rate</div>
+                        </div>
+                    }
+                    else if (Model.CurrentStreak > 0)
+                    {
+                        <div class="stat-card">
+                            <div class="stat-num">@Model.CurrentStreak</div>
+                            <div class="stat-label">Current streak</div>
+                        </div>
+                    }
+                    <div class="stat-card">
+                        <div class="stat-num">@Model.BestStreak</div>
+                        <div class="stat-label">Best streak</div>
+                    </div>
+                </div>
+
+                <div class="cta-card">
+                    <p>
+                        Recuperatus PACT helps you build lasting habits through
+                        accountability, reflection, and commitment.
+                    </p>
+                    <a href="/register" class="cta-btn">Start your own PACT — it's free</a>
+                </div>
+
+            </div>
+        }
+    </div>
+
+    <div class="footer">
+        <a href="/">Recuperatus PACT</a> &nbsp;·&nbsp;
+        <a href="/how-it-works">How it works</a> &nbsp;·&nbsp;
+        <a href="/pricing">Pricing</a>
+    </div>
+
+</body>
+</html>

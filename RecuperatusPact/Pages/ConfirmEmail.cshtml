@@ -1,0 +1,78 @@
+﻿@page
+@model RecuperatusPact.Pages.ConfirmEmailModel
+@{
+    ViewData["Title"] = "Email Confirmed";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Email Confirmed — Recuperatus PACT</title>
+       <style>
+        body {
+            font-family: sans-serif;
+            background: #1a1a2e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #E8C84A;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            color: rgba(255,255,255,0.6);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        a.button {
+            display: inline-block;
+            background: #3333CC;
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+        }
+
+            a.button:hover {
+                background: #2222AA;
+            }
+
+        .checkmark {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="checkmark">✅</div>
+        <h1>Email Confirmed!</h1>
+        <p>Your Recuperatus PACT account is ready to go.</p>
+        <p style="font-size:0.82rem; color:rgba(255,255,255,0.5); margin-top:0.5rem;">
+            Tip: bookmark the sign in page so you can find it easily next time.
+        </p>
+        <a href="/login" class="button">Sign In Now</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Build output
+**/bin/
+**/obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+
+# Secrets — NEVER commit these
+**/appsettings.Production.json
+**/appsettings.*.json
+!**/appsettings.json
+# appsettings.Development.json holds real local secrets — keep out of git
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

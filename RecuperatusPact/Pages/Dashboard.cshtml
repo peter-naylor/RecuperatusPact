@@ -1,0 +1,1411 @@
+﻿@page
+@model RecuperatusPact.Pages.DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = null; // Using a standalone layout for this page
+
+    // Compute "today" in the signed-in user's timezone so day-of-week /
+    // today / past / future classifications agree with the server-side
+    // data (which builds dates in the same zone via UserClock).
+    var nzToday = UserClock.TodayIn(Model.UserTimezone);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — Recuperatus PACT</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+            .top-bar h1 {
+                font-size: 1.4rem;
+                font-weight: 500;
+            }
+
+            .top-bar p {
+                font-size: 0.85rem;
+                color: rgba(255,255,255,0.5);
+                margin-bottom: 2px;
+            }
+
+        .btn {
+            background: #3333CC;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+            .btn:hover {
+                background: #2222AA;
+            }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 0.5rem;
+            padding: 0.4rem 1rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .plan-strip {
+            background: rgba(255,255,255,0.04);
+            border: 0.5px solid rgba(255,255,255,0.08);
+            border-radius: 0.75rem;
+            padding: 0.7rem 1.1rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .plan-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .plan-pill {
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 3px 9px;
+            border-radius: 4px;
+            background: rgba(232,200,74,0.15);
+            color: #E8C84A;
+        }
+
+            .plan-pill.promise {
+                background: rgba(51,51,204,0.18);
+                color: #6aabf0;
+            }
+
+            .plan-pill.paid {
+                background: rgba(99,153,34,0.18);
+                color: #90cc50;
+            }
+
+        .plan-cta {
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.45rem 1rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+        }
+
+            .plan-cta.primary {
+                background: #E8C84A;
+                color: #1a1a2e;
+            }
+
+                .plan-cta.primary:hover {
+                    background: #d4b43a;
+                }
+
+            .plan-cta.muted {
+                background: rgba(255,255,255,0.06);
+                color: rgba(255,255,255,0.4);
+                cursor: default;
+            }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.06);
+            border-radius: 0.75rem;
+            padding: 1rem;
+        }
+
+            .stat-card p {
+                font-size: 0.78rem;
+                color: rgba(255,255,255,0.5);
+                margin-bottom: 4px;
+            }
+
+            .stat-card span {
+                font-size: 1.5rem;
+                font-weight: 500;
+            }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 1.25rem;
+        }
+
+        .tab {
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: rgba(255,255,255,0.4);
+            padding: 0.6rem 1.25rem 0.75rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-bottom: -1px;
+            position: relative;
+        }
+
+            .tab.active {
+                color: white;
+                border-bottom-color: #E8C84A;
+                font-weight: 500;
+            }
+
+            .tab .dot {
+                position: absolute;
+                top: 6px;
+                right: 6px;
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #D85A30;
+            }
+
+            .tab .tab-count {
+                display: inline-block;
+                margin-left: 6px;
+                background: rgba(99,153,34,0.18);
+                color: #90cc50;
+                font-size: 0.7rem;
+                font-weight: 500;
+                padding: 1px 7px;
+                border-radius: 8px;
+                line-height: 1.4;
+            }
+
+        .completed-card {
+            background: linear-gradient(135deg, rgba(99,153,34,0.08), rgba(232,200,74,0.05));
+            border: 0.5px solid rgba(99,153,34,0.25);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            position: relative;
+        }
+
+        .completed-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1.25rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #90cc50;
+            background: rgba(99,153,34,0.15);
+            padding: 3px 9px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .completed-stats {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 0.5rem;
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.55);
+        }
+
+            .completed-stats strong {
+                color: white;
+                font-weight: 500;
+            }
+
+        .completed-actions {
+            margin-top: 0.85rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .small-btn {
+            font-size: 0.78rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 0.4rem;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+            .small-btn.primary {
+                background: #E8C84A;
+                color: #1a1a2e;
+                font-weight: 500;
+            }
+
+                .small-btn.primary:hover {
+                    background: #d4b43a;
+                }
+
+            .small-btn.ghost {
+                background: rgba(255,255,255,0.06);
+                color: rgba(255,255,255,0.7);
+                border: 0.5px solid rgba(255,255,255,0.12);
+            }
+
+                .small-btn.ghost:hover {
+                    background: rgba(255,255,255,0.1);
+                    color: white;
+                }
+
+        .pact-action-link {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.4);
+            text-decoration: none;
+            cursor: pointer;
+            margin-left: 0.75rem;
+        }
+
+            .pact-action-link:hover {
+                color: rgba(255,255,255,0.7);
+            }
+
+            .pact-action-link.danger:hover {
+                color: #ff7070;
+            }
+
+        .panel {
+            display: none;
+        }
+
+            .panel.active {
+                display: block;
+            }
+
+        .date-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.75rem;
+        }
+
+        .pact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .pact-card {
+            background: rgba(255,255,255,0.05);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+        }
+
+        .pact-card-inner {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .pact-info {
+            flex: 1;
+        }
+
+        .pact-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .badge-green {
+            background: rgba(99,153,34,0.2);
+            color: #90cc50;
+        }
+
+        .badge-blue {
+            background: rgba(24,95,165,0.2);
+            color: #6aabf0;
+        }
+
+        .badge-purple {
+            background: rgba(83,74,183,0.2);
+            color: #a89fec;
+        }
+
+        .badge-gold {
+            background: rgba(232,200,74,0.2);
+            color: #E8C84A;
+        }
+
+        .vis-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.68rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            padding: 0.15rem 0.5rem;
+            border-radius: 99px;
+            border: 0.5px solid;
+        }
+        .vis-private  { color: rgba(255,255,255,0.4); border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); }
+        .vis-partners { color: #a0a0ff; border-color: rgba(51,51,204,0.4); background: rgba(51,51,204,0.12); }
+        .vis-public   { color: #34d399; border-color: rgba(52,211,153,0.35); background: rgba(52,211,153,0.08); }
+
+        .invite-disabled {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.2);
+            margin-top: 4px;
+            display: inline-block;
+            cursor: default;
+        }
+
+        .pact-title {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .pact-meta {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.45);
+        }
+
+        .checkin-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+            .checkin-btn.done {
+                background: #639922;
+                border-color: #639922;
+            }
+
+            .checkin-btn.readonly {
+                opacity: 0.5;
+                cursor: default;
+            }
+
+        .checkin-label {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.4);
+            text-align: center;
+            margin-top: 4px;
+        }
+
+            .checkin-label.done {
+                color: #90cc50;
+            }
+
+        .week-strip {
+            border-top: 0.5px solid rgba(255,255,255,0.08);
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            display: flex;
+            gap: 6px;
+            align-items: flex-end;
+        }
+
+        .day-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .day-initial {
+            font-size: 0.65rem;
+            color: rgba(255,255,255,0.35);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            width: 28px;
+            text-align: center;
+        }
+
+            .day-initial.today {
+                color: #E8C84A;
+                font-weight: 600;
+            }
+
+        .day-box {
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+            .day-box.done {
+                background: #639922;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+                .day-box.done.blue {
+                    background: #185FA5;
+                }
+
+                .day-box.done.purple {
+                    background: #534AB7;
+                }
+
+            .day-box.missed {
+                background: rgba(255,80,80,0.2);
+                border: 0.5px solid rgba(255,80,80,0.3);
+            }
+
+            .day-box.today {
+                background: rgba(255,255,255,0.05);
+                border: 0.5px solid rgba(255,255,255,0.2);
+            }
+
+            .day-box.future {
+                border: 0.5px dashed rgba(255,255,255,0.15);
+            }
+
+        .week-label {
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.35);
+            padding-left: 4px;
+        }
+
+        .empty-state {
+            border: 2px dashed rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            text-align: center;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.9rem;
+        }
+
+            .empty-state a {
+                color: #E8C84A;
+                text-decoration: none;
+            }
+
+        .retro-day:hover {
+            opacity: 0.75;
+            transform: scale(1.1);
+            transition: all 0.15s;
+        }
+        .partner-card {
+            background: rgba(255,255,255,0.05);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: 12px;
+        }
+
+        .partner-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 0.75rem;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(83,74,183,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #a89fec;
+            flex-shrink: 0;
+        }
+
+        .partner-name {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .partner-since {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .on-track {
+            margin-left: auto;
+            font-size: 0.72rem;
+            background: rgba(99,153,34,0.2);
+            color: #90cc50;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .notice {
+            background: rgba(232,200,74,0.1);
+            border: 0.5px solid rgba(232,200,74,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            color: rgba(232,200,74,0.9);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .partner-note {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+
+        .error {
+            color: #ff9090;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .upgrade-banner {
+            background: linear-gradient(135deg, rgba(99,153,34,0.12), rgba(51,51,204,0.08));
+            border: 0.5px solid rgba(99,153,34,0.3);
+            border-radius: 0.75rem;
+            padding: 0.9rem 1.25rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.88rem;
+            color: rgba(255,255,255,0.85);
+        }
+        .upgrade-banner strong { color: #90cc50; }
+
+        .cancel-notice-banner {
+            background: rgba(232,200,74,0.07);
+            border: 0.5px solid rgba(232,200,74,0.25);
+            border-radius: 0.75rem;
+            padding: 0.8rem 1.15rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.855rem;
+            color: rgba(232,200,74,0.85);
+            line-height: 1.5;
+        }
+        .cancel-notice-banner a {
+            color: rgba(232,200,74,0.85);
+            text-decoration: underline;
+        }
+        .cancel-notice-banner a:hover { color: #E8C84A; }
+
+        .nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            align-items: center;
+        }
+
+            .nav a {
+                color: rgba(255,255,255,0.5);
+                font-size: 0.85rem;
+                text-decoration: none;
+            }
+
+                .nav a:hover {
+                    color: white;
+                }
+
+            .nav .logo {
+                color: #E8C84A;
+                font-weight: 500;
+                font-size: 1rem;
+                margin-right: auto;
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="nav">
+            <span class="logo">Recuperatus PACT</span>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/reports">Reports</a>
+            <a href="/how-it-works">How it works</a>
+            <a href="https://recuperatuspact.canny.io" target="_blank">Suggest a feature</a>
+            <a href="/settings">Settings</a>
+            <a href="/logout">Sign out</a>
+        </div>
+
+        <div class="top-bar">
+            <div>
+                <p>Welcome back</p>
+                <h1>@Model.DisplayName's dashboard</h1>
+            </div>
+            @if (Model.AtPactCap)
+            {
+                <div style="text-align:right;">
+                    <span class="btn" style="opacity:0.4; cursor:default;">+ New PACT</span>
+                    <p style="font-size:0.78rem; color:rgba(255,255,255,0.5); margin-top:5px;">
+                        @Model.MyPacts.Count/@Model.MaxActivePacts PACTs used &middot;
+                        <a href="/take-promise" style="color:#E8C84A; text-decoration:none;">Make the Promise →</a>
+                    </p>
+                </div>
+            }
+            else
+            {
+                <a href="/create-pact" class="btn">+ New PACT</a>
+            }
+        </div>
+
+        @if (Model.ShowUpgradedBanner)
+        {
+            <div class="upgrade-banner">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <path d="M3 9L7 13L15 5" stroke="#90cc50" stroke-width="2"
+                          stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span><strong>You're on the Paid plan!</strong> Full access is now active — welcome aboard.</span>
+            </div>
+        }
+
+        @if (Model.CancelAtPeriodEnd)
+        {
+            <div class="cancel-notice-banner">
+                <span>⏳</span>
+                <span>
+                    Your subscription is scheduled to cancel.
+                    @if (Model.CurrentPeriodEnd.HasValue)
+                    {
+                        <text>Full access continues until <strong>@Model.CurrentPeriodEnd.Value.ToString("d MMMM yyyy")</strong>.</text>
+                    }
+                    <a href="/settings" style="margin-left:0.4em;">Manage in Settings →</a>
+                </span>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <p class="error">@Model.ErrorMessage</p>
+        }
+
+        <div class="plan-strip">
+            <div class="plan-info">
+                <span class="plan-pill @Model.CurrentPlanId">@Model.PlanDisplayName</span>
+                @if (Model.CurrentPlanId == "free")
+                {
+                    <span>
+                        @Model.MyPacts.Count of @Model.MaxActivePacts PACTs used
+                    </span>
+                }
+                else if (Model.CurrentPlanId == "promise")
+                {
+                    var label = Model.DaysUntilExpiry == 1 ? "day" : "days";
+                    <span>@Model.DaysUntilExpiry @label left on your Promise</span>
+                }
+                else if (Model.CurrentPlanId == "paid")
+                {
+                    <span>Full access · cancel anytime</span>
+                }
+            </div>
+            @if (Model.CurrentPlanId == "free")
+            {
+                <a href="/take-promise" class="plan-cta primary">Make the Promise →</a>
+            }
+            else if (Model.CurrentPlanId == "promise")
+            {
+                <a href="/checkout" class="plan-cta primary">Upgrade to Paid →</a>
+            }
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <p>Active PACTs</p>
+                <span>@Model.MyPacts.Count</span>
+            </div>
+            <div class="stat-card">
+                <p>Checked in today</p>
+                <span>@Model.MyPacts.Count(p => p.CheckedInToday) / @Model.MyPacts.Count</span>
+            </div>
+            <div class="stat-card">
+                <p>Supporting others</p>
+                <span>@Model.PartnerPacts.Count(p => p.StatusId == "accepted")</span>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" id="tab-my" onclick="switchTab('my')">My PACTs</button>
+            <button class="tab" id="tab-completed" onclick="switchTab('completed')">
+                Completed
+                @if (Model.MyCompletedPacts.Any())
+                {
+                    <span class="tab-count">@Model.MyCompletedPacts.Count</span>
+                }
+            </button>
+            <button class="tab" id="tab-partner" onclick="switchTab('partner')">
+                Accountability PACTs
+                @if (Model.PendingInviteCount > 0)
+                {
+                    <span class="dot"></span>
+                }
+            </button>
+        </div>
+
+        <div class="panel active" id="panel-my">
+            <p class="date-label">Today — @nzToday.ToString("dddd d MMMM")</p>
+
+            @if (!Model.MyPacts.Any())
+            {
+                <div class="empty-state">
+                    <p>You don't have any active PACTs yet.</p>
+                    <p style="margin-top:0.5rem"><a href="/create-pact">Create your first PACT</a> to get started.</p>
+                </div>
+            }
+            else
+            {
+                <div class="pact-list">
+                    @foreach (var pact in Model.MyPacts)
+                    {
+                        var badgeClass = pact.Attribute?.Letter switch
+                        {
+                            "R" => "badge-green",
+                            "E" => "badge-blue",
+                            "C" => "badge-gold",
+                            "U" => "badge-purple",
+                            "P" => "badge-gold",
+                            "A" => "badge-green",
+                            "T" => "badge-blue",
+                            "S" => "badge-purple",
+                            _ => "badge-green"
+                        };
+
+                        <div class="pact-card" id="card-@pact.Id">
+                            <div class="pact-card-inner">
+                                <div class="pact-info">
+                                    <div class="pact-badges">
+                                        <span class="badge @badgeClass">
+                                            @pact.Attribute?.Letter — @pact.Attribute?.FullName
+                                        </span>
+                                        <span style="font-size:0.78rem; color:rgba(255,255,255,0.4);">
+                                            @pact.FrequencyValue× @pact.FrequencyType?.Label
+                                        </span>
+                                        @{
+                                            var visClass = pact.Visibility switch {
+                                                "public"        => "vis-public",
+                                                "partners_only" => "vis-partners",
+                                                _               => "vis-private",
+                                            };
+                                            var visLabel = pact.Visibility switch {
+                                                "public"        => "🌐 Public",
+                                                "partners_only" => "👥 Partners",
+                                                _               => "🔒 Private",
+                                            };
+                                        }
+                                        <span class="vis-badge @visClass">@visLabel</span>
+                                    </div>
+                                    <p class="pact-title">@pact.Title</p>
+                                    <p class="pact-meta">
+                                        Streak: @pact.CurrentStreak days
+                                        @{
+                                            var acceptedPartners = pact.Partners?
+                                            .Where(p => p.StatusId == "accepted")
+                                            .ToList();
+                                            var pendingPartners = pact.Partners?
+                                            .Where(p => p.StatusId == "pending")
+                                            .ToList();
+                                        }
+                                        @if (acceptedPartners != null && acceptedPartners.Any())
+                                        {
+                                            <span style="color:rgba(255,255,255,0.3);"> · </span>
+                                            @if (acceptedPartners.Count == 1)
+                                            {
+                                                <span>Partner: @acceptedPartners.First().User?.DisplayName</span>
+                                            }
+                                            else
+                                            {
+                                                <span>Partners: @string.Join(", ", acceptedPartners.Select(p => p.User?.DisplayName))</span>
+                                            }
+                                        }
+                                        @if (pendingPartners != null && pendingPartners.Any())
+                                        {
+                                            <span style="color:rgba(255,255,255,0.3);"> · </span>
+                                            <span style="color:#EF9F27;">@pendingPartners.Count pending</span>
+                                        }
+                                    </p>
+                                    @if (pact.Visibility == "private")
+                                    {
+                                        <span class="invite-disabled"
+                                              title="Change visibility to Partners or Public in Manage to invite accountability partners">
+                                            + Invite a partner (change visibility first)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <a href="/invite-partner?pactId=@pact.Id"
+                                           style="font-size:0.75rem; color:#E8C84A; text-decoration:none; margin-top:4px; display:inline-block;">
+                                            @(pact.Partners != null && pact.Partners.Any() ? "+ Invite another partner" : "+ Invite a partner")
+                                        </a>
+                                    }
+                                    <a class="pact-action-link"
+                                       href="/pact/@pact.Id"
+                                       title="Reminders and PACT settings">
+                                        Manage
+                                    </a>
+                                    <a class="pact-action-link"
+                                       onclick="completePact('@pact.Id', '@(pact.Title?.Replace("'", "\\'") ?? "")')"
+                                       title="Close this PACT out — preserves your history">
+                                        Mark complete
+                                    </a>
+                                    <a class="pact-action-link danger"
+                                       onclick="deletePact('@pact.Id', '@(pact.Title?.Replace("'", "\\'") ?? "")', @(pact.Entries?.Count(e => e.Completed) ?? 0), @(pact.Partners?.Count ?? 0))"
+                                       title="Permanently delete this PACT and all its data">
+                                        Delete
+                                    </a>
+                                </div>
+                                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                                    <button class="checkin-btn @(pact.CheckedInToday ? "done" : "")"
+                                            id="btn-@pact.Id"
+                                            onclick="toggleCheckin('@pact.Id', this)">
+                                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                                            <path d="M3.5 9L7.5 13L14.5 5.5"
+                                                  stroke="@(pact.CheckedInToday ? "white" : "rgba(255,255,255,0.4)")"
+                                                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </button>
+                                    <p class="checkin-label @(pact.CheckedInToday ? "done" : "")"
+                                       id="lbl-@pact.Id">
+                                        @(pact.CheckedInToday ? "Done!" : "Check in")
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="week-strip">
+                                @{
+                                    // Rolling 7-day window: leftmost = 6 days ago, rightmost = today.
+                                    // Matches BuildWeekDays() on the server side.
+                                    var weekStart = nzToday.AddDays(-6);
+                                }
+                                @for (int d = 0; d < pact.WeekDays.Count; d++)
+                                {
+                                    var dayDate = weekStart.AddDays(d);
+                                    var dayStr = dayDate.ToString("yyyy-MM-dd");
+                                    var dayInitial = dayDate.ToString("ddd").Substring(0, 1);
+                                    var isToday = dayDate == nzToday;
+                                    var isCompleted = pact.WeekDays[d] == true;
+
+                                    <div class="day-col">
+                                        <span class="day-initial @(isToday ? "today" : "")">@dayInitial</span>
+                                        @if (isToday)
+                                        {
+                                            // Today is driven by the main check-in button, not clickable here.
+                                            if (isCompleted)
+                                            {
+                                                <div class="day-box done" title="Today — done!">
+                                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                                                        <path d="M2 6L5 9L10 3" stroke="white" stroke-width="1.5"
+                                                              stroke-linecap="round" stroke-linejoin="round" />
+                                                    </svg>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="day-box today" title="Today"></div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            // Past day — clickable for retro check-in / un-log.
+                                            if (isCompleted)
+                                            {
+                                                <div class="day-box done retro-day"
+                                                     title="@dayDate.ToString("ddd d MMM") — click to unlog"
+                                                     onclick="retroCheckin('@pact.Id', '@dayStr', false)"
+                                                     style="cursor:pointer;">
+                                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                                                        <path d="M2 6L5 9L10 3" stroke="white" stroke-width="1.5"
+                                                              stroke-linecap="round" stroke-linejoin="round" />
+                                                    </svg>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="day-box missed retro-day"
+                                                     title="@dayDate.ToString("ddd d MMM") — click to log"
+                                                     onclick="retroCheckin('@pact.Id', '@dayStr', true)"
+                                                     style="cursor:pointer;">
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                }
+                                <span class="week-label">Last 7 days</span>
+                            </div>
+                        </div>
+                    }
+                    <div class="empty-state" style="padding:1rem;">
+                        @if (Model.AtPactCap)
+                        {
+                            <span>
+                                You've used @Model.MyPacts.Count of @Model.MaxActivePacts PACTs —
+                                <a href="/take-promise">make the Promise for more →</a>
+                            </span>
+                        }
+                        else
+                        {
+                            <a href="/create-pact">+ Add another PACT</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="panel" id="panel-completed">
+            @if (!Model.MyCompletedPacts.Any())
+            {
+                <div class="empty-state">
+                    <p>Completed PACTs will appear here.</p>
+                    <p style="margin-top:0.5rem; font-size:0.82rem;">
+                        Closing a PACT out is something to be proud of.
+                        Your history and streaks are preserved when you do.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <p class="date-label">Your finished PACTs</p>
+                <div class="pact-list">
+                    @foreach (var pact in Model.MyCompletedPacts)
+                    {
+                        var badgeClass = pact.Attribute?.Letter switch
+                        {
+                            "R" => "badge-green",
+                            "E" => "badge-blue",
+                            "C" => "badge-gold",
+                            "U" => "badge-purple",
+                            "P" => "badge-gold",
+                            "A" => "badge-green",
+                            "T" => "badge-blue",
+                            "S" => "badge-purple",
+                            _ => "badge-green"
+                        };
+
+                        var rate = pact.TotalDays > 0
+                            ? (int)Math.Round((double)pact.CompletedDays / pact.TotalDays * 100)
+                            : 0;
+
+                        var startD = DateTime.TryParse(pact.StartDate, out var sd)
+                            ? sd.ToString("d MMM yyyy") : "—";
+                        var endD = pact.CompletedAt.HasValue
+                            ? UserClock.LocalDateOf(
+                                pact.CompletedAt.Value, Model.UserTimezone)
+                                .ToString("d MMM yyyy")
+                            : "—";
+
+                        <div class="completed-card" id="completed-@pact.Id">
+                            <div class="completed-badge">
+                                <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                                    <path d="M2 6L5 9L10 3" stroke="#90cc50" stroke-width="1.5"
+                                          stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                Completed
+                            </div>
+                            <div class="pact-badges">
+                                <span class="badge @badgeClass">
+                                    @pact.Attribute?.Letter — @pact.Attribute?.FullName
+                                </span>
+                                <span style="font-size:0.78rem; color:rgba(255,255,255,0.4);">
+                                    @pact.FrequencyValue× @pact.FrequencyType?.Label
+                                </span>
+                            </div>
+                            <p class="pact-title">@pact.Title</p>
+                            <p class="pact-meta" style="margin-top:2px;">@startD → @endD · @pact.TotalDays days</p>
+                            <div class="completed-stats">
+                                <span><strong>@pact.CompletedDays / @pact.TotalDays</strong> check-ins</span>
+                                <span><strong>@rate%</strong> completion</span>
+                                <span>Best streak: <strong>@pact.BestStreak day@(pact.BestStreak == 1 ? "" : "s")</strong></span>
+                            </div>
+                            <div class="completed-actions">
+                                <a href="/pact/@pact.Id" class="small-btn ghost">
+                                    View details
+                                </a>
+                                <button type="button"
+                                        class="small-btn primary"
+                                        onclick="restartPact('@pact.Id')">
+                                    Restart this PACT
+                                </button>
+                                @if (pact.CanReopen)
+                                {
+                                    <button type="button"
+                                            class="small-btn ghost"
+                                            onclick="reopenPact('@pact.Id')"
+                                            title="Available for 24 hours after completion">
+                                        Reopen
+                                    </button>
+                                }
+                                else if (pact.ReopenBlockedByCap)
+                                {
+                                    <button type="button"
+                                            class="small-btn ghost"
+                                            disabled
+                                            style="opacity:0.45; cursor:default;"
+                                            title="You're at your active PACT limit. Complete or delete one first, or upgrade.">
+                                        Reopen (at PACT limit)
+                                    </button>
+                                }
+                                <a class="pact-action-link danger"
+                                   style="margin-left:auto;"
+                                   onclick="deletePact('@pact.Id', '@(pact.Title?.Replace("'", "\\'") ?? "")', @pact.CompletedDays, 0)"
+                                   title="Permanently delete this PACT and all its history">
+                                    Delete
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="panel" id="panel-partner">
+            <p class="partner-note">You can see progress but cannot check in on someone else's behalf.</p>
+
+            @if (Model.PendingInviteCount > 0)
+            {
+                <div class="notice">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="7" stroke="#E8C84A" stroke-width="1.5" />
+                        <path d="M8 5v4M8 11v.5" stroke="#E8C84A" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                    You have @Model.PendingInviteCount pending invite@(Model.PendingInviteCount > 1 ? "s" : "") waiting for your response.
+                    <a href="/invites" style="color:#E8C84A; margin-left:0.5rem; font-size:0.82rem;">View invites →</a>
+                </div>
+            }
+
+            @if (!Model.PartnerPacts.Where(p => p.StatusId == "accepted").Any() && Model.PendingInviteCount == 0)
+            {
+                <div class="empty-state">
+                    <p>You are not supporting anyone's PACTs yet.</p>
+                    <p style="margin-top:0.5rem; font-size:0.82rem;">When someone invites you as an accountability partner, their PACTs will appear here.</p>
+                </div>
+            }
+            else
+            {
+                @foreach (var partner in Model.PartnerPacts.Where(p => p.StatusId == "accepted"))
+                {
+                    var initials = string.Join("", (partner.Inviter?.DisplayName ?? "?")
+                    .Split(' ').Take(2).Select(w => w[0].ToString().ToUpper()));
+
+                    <div class="partner-card">
+                        <div class="partner-header">
+                            <div class="avatar">@initials</div>
+                            <div>
+                                <p class="partner-name">@partner.Inviter?.DisplayName</p>
+                            </div>
+                            @if (partner.Pact?.StatusId == "completed")
+                            {
+                                <span class="on-track" style="background:rgba(99,153,34,0.18);">Completed</span>
+                            }
+                            else
+                            {
+                                <span class="on-track">@(partner.Pact?.CheckedInToday == true ? "On track" : "Not yet today")</span>
+                            }
+                        </div>
+
+                        @if (partner.Pact != null)
+                        {
+                            <div style="background:rgba(255,255,255,0.03); border-radius:0.5rem; padding:0.75rem 1rem;">
+                                <div class="pact-card-inner">
+                                    <div class="pact-info">
+                                        <p class="pact-title" style="font-size:0.95rem;">@partner.Pact.Title</p>
+                                        <p class="pact-meta">Streak: @partner.Pact.CurrentStreak days</p>
+                                    </div>
+                                    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                                        <div class="checkin-btn readonly @(partner.Pact.CheckedInToday ? "done" : "")">
+                                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                                                <path d="M3.5 9L7.5 13L14.5 5.5"
+                                                      stroke="@(partner.Pact.CheckedInToday ? "white" : "rgba(255,255,255,0.4)")"
+                                                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                            </svg>
+                                        </div>
+                                        <p class="checkin-label @(partner.Pact.CheckedInToday ? "done" : "")">
+                                            @(partner.Pact.CheckedInToday ? "Done!" : "Not yet")
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="week-strip">
+                                    @{
+                                        var pWeekStart = nzToday.AddDays(-6);
+                                    }
+                                    @for (int d = 0; d < partner.Pact.WeekDays.Count; d++)
+                                    {
+                                        var pDate = pWeekStart.AddDays(d);
+                                        var pInitial = pDate.ToString("ddd").Substring(0, 1);
+                                        var pIsToday = pDate == nzToday;
+                                        var pIsCompleted = partner.Pact.WeekDays[d] == true;
+
+                                        <div class="day-col">
+                                            <span class="day-initial @(pIsToday ? "today" : "")">@pInitial</span>
+                                            @if (pIsCompleted)
+                                            {
+                                                <div class="day-box done purple" title="@pDate.ToString("ddd d MMM")">
+                                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                                                        <path d="M2 6L5 9L10 3" stroke="white" stroke-width="1.5"
+                                                              stroke-linecap="round" stroke-linejoin="round" />
+                                                    </svg>
+                                                </div>
+                                            }
+                                            else if (pIsToday)
+                                            {
+                                                <div class="day-box today" title="Today"></div>
+                                            }
+                                            else
+                                            {
+                                                <div class="day-box missed" title="@pDate.ToString("ddd d MMM")"></div>
+                                            }
+                                        </div>
+                                    }
+                                    <span class="week-label">Last 7 days</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.getElementById('panel-' + tab).classList.add('active');
+        }
+
+        async function toggleCheckin(pactId, btn) {
+            const isDone = btn.classList.contains('done');
+            const newState = !isDone;
+            btn.classList.toggle('done', newState);
+            const path = btn.querySelector('path');
+            path.setAttribute('stroke', newState ? 'white' : 'rgba(255,255,255,0.4)');
+            const label = document.getElementById('lbl-' + pactId);
+            label.textContent = newState ? 'Done!' : 'Check in';
+            label.classList.toggle('done', newState);
+            try {
+                const response = await fetch('/dashboard?handler=CheckIn', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector(
+                            'input[name="__RequestVerificationToken"]')?.value ?? ''
+                    },
+                    body: JSON.stringify({ pactId: pactId, completed: newState })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    setTimeout(() => { window.location.reload(); }, 400);
+                } else {
+                    btn.classList.toggle('done', isDone);
+                    path.setAttribute('stroke', isDone ? 'white' : 'rgba(255,255,255,0.4)');
+                    label.textContent = isDone ? 'Done!' : 'Check in';
+                    label.classList.toggle('done', isDone);
+                    alert('Check-in failed: ' + result.error);
+                }
+            } catch {
+                btn.classList.toggle('done', isDone);
+                path.setAttribute('stroke', isDone ? 'white' : 'rgba(255,255,255,0.4)');
+                label.textContent = isDone ? 'Done!' : 'Check in';
+                label.classList.toggle('done', isDone);
+                alert('Connection error. Please try again.');
+            }
+        }
+
+        async function completePact(pactId, title) {
+            const message =
+                'Mark "' + title + '" as complete?\n\n' +
+                'Your check-in history and streaks stay in your records, ' +
+                'and the PACT moves to the Completed tab. You can reopen ' +
+                'it within 24 hours if you change your mind.';
+            if (!confirm(message)) return;
+            try {
+                const response = await fetch('/dashboard?handler=CompletePact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector(
+                            'input[name="__RequestVerificationToken"]')?.value ?? ''
+                    },
+                    body: JSON.stringify({ pactId: pactId })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    window.location.reload();
+                } else {
+                    alert('Could not complete this PACT: ' + result.error);
+                }
+            } catch {
+                alert('Connection error. Please try again.');
+            }
+        }
+
+        async function reopenPact(pactId) {
+            try {
+                const response = await fetch('/dashboard?handler=ReopenPact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector(
+                            'input[name="__RequestVerificationToken"]')?.value ?? ''
+                    },
+                    body: JSON.stringify({ pactId: pactId })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    window.location.reload();
+                } else {
+                    alert('Could not reopen this PACT: ' + result.error);
+                }
+            } catch {
+                alert('Connection error. Please try again.');
+            }
+        }
+
+        async function deletePact(pactId, title, completedCount, partnerCount) {
+            const checkInsLine = completedCount > 0
+                ? '\n• ' + completedCount + ' check-in' + (completedCount === 1 ? '' : 's')
+                : '';
+            const partnersLine = partnerCount > 0
+                ? '\n• ' + partnerCount + ' accountability partner' +
+                  (partnerCount === 1 ? '' : 's')
+                : '';
+
+            const message =
+                'Permanently delete "' + title + '"?\n\n' +
+                'This will also delete:' + checkInsLine + partnersLine +
+                (checkInsLine || partnersLine
+                    ? '\n\nThis cannot be undone.'
+                    : 'all data for this PACT.\n\nThis cannot be undone.');
+
+            if (!confirm(message)) return;
+
+            try {
+                const response = await fetch('/dashboard?handler=DeletePact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector(
+                            'input[name="__RequestVerificationToken"]')?.value ?? ''
+                    },
+                    body: JSON.stringify({ pactId: pactId })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    window.location.reload();
+                } else {
+                    alert('Could not delete this PACT: ' + result.error);
+                }
+            } catch {
+                alert('Connection error. Please try again.');
+            }
+        }
+
+        async function restartPact(pactId) {
+            try {
+                const response = await fetch('/dashboard?handler=RestartPact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector(
+                            'input[name="__RequestVerificationToken"]')?.value ?? ''
+                    },
+                    body: JSON.stringify({ pactId: pactId })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    window.location.reload();
+                } else {
+                    alert('Could not restart this PACT: ' + result.error);
+                }
+            } catch {
+                alert('Connection error. Please try again.');
+            }
+        }
+
+        async function retroCheckin(pactId, entryDate, completed) {
+            try {
+                const response = await fetch('/dashboard?handler=RetroCheckIn', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector(
+                            'input[name="__RequestVerificationToken"]')?.value ?? ''
+                    },
+                    body: JSON.stringify({
+                        pactId: pactId,
+                        entryDate: entryDate,
+                        completed: completed
+                    })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    setTimeout(() => { window.location.reload(); }, 400);
+                } else {
+                    alert('Could not update that day: ' + result.error);
+                }
+            } catch {
+                alert('Connection error. Please try again.');
+            }
+        }
+    </script>
+    @Html.AntiForgeryToken()
+</body>
+</html>

@@ -1,0 +1,275 @@
+@page "/take-promise"
+@model RecuperatusPact.Pages.TakePromiseModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Make the PACT Promise";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Make the PACT Promise — Recuperatus PACT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet" />
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+            min-height: 100vh;
+            padding: 2.5rem 1.5rem;
+        }
+        .container { max-width: 680px; margin: 0 auto; }
+        .nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+        .logo { color: #E8C84A; font-weight: 600; font-size: 1rem; text-decoration: none; }
+        .nav a { color: rgba(255,255,255,0.5); font-size: 0.85rem; text-decoration: none; }
+        .nav a:hover { color: white; }
+
+        .hero { text-align: center; padding: 1rem 0 2rem; }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(232,200,74,0.12);
+            border: 0.5px solid rgba(232,200,74,0.3);
+            border-radius: 2rem;
+            padding: 0.3rem 1rem;
+            font-size: 0.75rem;
+            color: #E8C84A;
+            margin-bottom: 1.25rem;
+            letter-spacing: 0.06em;
+        }
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+        .hero p {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.65;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .error {
+            background: rgba(255,80,80,0.15);
+            border: 1px solid rgba(255,80,80,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            color: #ff9090;
+            margin-bottom: 1.25rem;
+        }
+        .info {
+            background: rgba(99,153,34,0.15);
+            border: 1px solid rgba(99,153,34,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            color: #90cc50;
+            margin-bottom: 1.25rem;
+        }
+
+        .commitments { display: flex; flex-direction: column; gap: 1rem; margin: 1.5rem 0 2rem; }
+        .commitment {
+            background: rgba(255,255,255,0.04);
+            border: 0.5px solid rgba(255,255,255,0.08);
+            border-radius: 0.75rem;
+            padding: 1.1rem 1.4rem;
+            display: flex;
+            gap: 1.1rem;
+            align-items: flex-start;
+        }
+        .commitment-number {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: rgba(232,200,74,0.12);
+            border: 0.5px solid rgba(232,200,74,0.3);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem; font-weight: 500;
+            color: #E8C84A;
+            flex-shrink: 0;
+        }
+        .commitment h3 {
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+        }
+        .commitment p {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.55;
+        }
+
+        .consent {
+            background: rgba(255,255,255,0.04);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            gap: 0.85rem;
+            align-items: flex-start;
+        }
+        .consent input[type=checkbox] {
+            width: 20px; height: 20px;
+            margin-top: 2px;
+            accent-color: #E8C84A;
+            cursor: pointer;
+        }
+        .consent label {
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: rgba(255,255,255,0.8);
+            cursor: pointer;
+        }
+
+        .btn-row { display: flex; gap: 0.75rem; }
+        button.primary {
+            flex: 1;
+            background: #E8C84A;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.85rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Source Sans 3', sans-serif;
+        }
+        button.primary:hover { background: #d4b43a; }
+        a.btn-ghost {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.875rem;
+            text-decoration: none;
+            padding: 0.85rem 1rem;
+            display: inline-flex;
+            align-items: center;
+        }
+        a.btn-ghost:hover { color: white; }
+
+        .return-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.82rem;
+            text-decoration: none;
+        }
+        .return-link:hover { color: white; }
+        .notice {
+            background: rgba(232,200,74,0.12);
+            border: 0.5px solid rgba(232,200,74,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            color: rgba(232,200,74,0.9);
+            margin-bottom: 1.25rem;
+            line-height: 1.55;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="/" class="logo">Recuperatus PACT</a>
+            <a href="/dashboard">← Back to dashboard</a>
+        </div>
+
+        <div class="hero">
+            <div class="hero-badge">Full access · Free for 3 months</div>
+            <h1>Make the PACT Promise</h1>
+            <p>
+                Read each commitment. When you're ready, tick the box at the bottom
+                to confirm you accept all five — and we'll unlock the full toolkit
+                for the next 90 days.
+            </p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.SlowDownMessage))
+        {
+            <div class="notice">@Model.SlowDownMessage</div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="error">@Model.ErrorMessage</div>
+        }
+
+        @if (Model.AlreadyOnPromise)
+        {
+            <div class="info">
+                You've already made the PACT Promise — welcome back. Head to your
+                <a href="/dashboard" style="color:#E8C84A;">dashboard</a> to keep going.
+            </div>
+        }
+        else if (Model.AlreadyOnPaid)
+        {
+            <div class="info">
+                You're already on the Paid plan with full access — no need to make
+                the Promise. Head to your <a href="/dashboard" style="color:#E8C84A;">dashboard</a>.
+            </div>
+        }
+        else
+        {
+            <form method="post">
+                <input type="hidden" name="page_loaded_at" value="@Model.PageLoadedAt" />
+                <div class="commitments">
+                    <div class="commitment">
+                        <div class="commitment-number">1</div>
+                        <div>
+                            <h3>I commit to showing up</h3>
+                            <p>Consistency is the mechanism of change. I will check in regularly and give this process a genuine chance — even on the days it feels hard.</p>
+                        </div>
+                    </div>
+                    <div class="commitment">
+                        <div class="commitment-number">2</div>
+                        <div>
+                            <h3>I take responsibility for my change</h3>
+                            <p>Recuperatus PACT is a tool. I am the one who does the work. I'm not here to be fixed by an app — I'm here to build something for myself.</p>
+                        </div>
+                    </div>
+                    <div class="commitment">
+                        <div class="commitment-number">3</div>
+                        <div>
+                            <h3>I know my reason</h3>
+                            <p>I have a personal reason that matters enough to act on. I don't have to share it. But I know what it is, and I'll come back to it when things get difficult.</p>
+                        </div>
+                    </div>
+                    <div class="commitment">
+                        <div class="commitment-number">4</div>
+                        <div>
+                            <h3>I respect my accountability partner</h3>
+                            <p>If I invite someone to support my journey, I'll honour that relationship — checking in, being honest, and not disappearing without a word.</p>
+                        </div>
+                    </div>
+                    <div class="commitment">
+                        <div class="commitment-number">5</div>
+                        <div>
+                            <h3>I will start again</h3>
+                            <p>Missing days is normal and human. I commit to treating setbacks with self-compassion rather than self-judgement. The measure of my commitment is not whether I miss days — it is whether I start again.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="consent">
+                    <input type="checkbox" id="acceptAll" name="AcceptedAll" value="true" />
+                    <label for="acceptAll">
+                        I have read and accept all five commitments. I understand
+                        this gives me 90 days of full access, after which I'll
+                        choose between the Paid plan and the Free tier.
+                    </label>
+                </div>
+
+                <div class="btn-row">
+                    <button type="submit" class="primary">Make the Promise</button>
+                    <a href="/dashboard" class="btn-ghost">Not yet</a>
+                </div>
+            </form>
+        }
+
+        <a href="/dashboard" class="return-link">Skip for now — I'll stay on Free</a>
+    </div>
+</body>
+</html>

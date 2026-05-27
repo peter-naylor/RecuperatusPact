@@ -1,0 +1,332 @@
+@page "/settings"
+@model RecuperatusPact.Pages.SettingsModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Settings";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings — Recuperatus PACT</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .container { max-width: 560px; margin: 0 auto; }
+
+        .nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            align-items: center;
+        }
+        .nav a {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.85rem;
+            text-decoration: none;
+        }
+        .nav a:hover { color: white; }
+        .nav .logo {
+            color: #E8C84A;
+            font-weight: 500;
+            font-size: 1rem;
+            margin-right: auto;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        .subtitle {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .card-title {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.45);
+            margin-bottom: 1.1rem;
+        }
+
+        .field { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 1.5rem; }
+        .field:last-child { margin-bottom: 0; }
+        label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.5);
+        }
+        .field-help {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.4);
+            line-height: 1.5;
+        }
+        select {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 0.5rem;
+            color: white;
+            padding: 0.6rem 0.85rem;
+            font-size: 0.95rem;
+            outline: none;
+            font-family: inherit;
+        }
+            select:focus { border-color: #3333CC; }
+            select option { background: #1a1a2e; color: white; }
+
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+        button.btn {
+            background: #3333CC;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.6rem 1.4rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        button.btn:hover { background: #2222AA; }
+        button.btn-danger {
+            background: rgba(200,50,50,0.2);
+            color: #ff9090;
+            border: 1px solid rgba(200,50,50,0.4);
+            border-radius: 0.5rem;
+            padding: 0.6rem 1.4rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        button.btn-danger:hover {
+            background: rgba(200,50,50,0.35);
+        }
+        a.btn-ghost {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.85rem;
+            text-decoration: none;
+            padding: 0.6rem 1rem;
+        }
+        a.btn-ghost:hover { color: white; }
+
+        .alert {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            margin-bottom: 1.25rem;
+        }
+        .alert.error {
+            background: rgba(255,80,80,0.12);
+            border: 1px solid rgba(255,80,80,0.3);
+            color: #ff9090;
+        }
+        .alert.success {
+            background: rgba(99,153,34,0.15);
+            border: 1px solid rgba(99,153,34,0.3);
+            color: #90cc50;
+        }
+
+        /* Subscription card specifics */
+        .plan-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .plan-badge {
+            background: #E8C84A;
+            color: #1a1a2e;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .plan-name {
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        .cancel-notice {
+            background: rgba(232,200,74,0.08);
+            border: 0.5px solid rgba(232,200,74,0.25);
+            border-radius: 0.6rem;
+            padding: 0.9rem 1.1rem;
+            font-size: 0.875rem;
+            color: rgba(232,200,74,0.9);
+            line-height: 1.55;
+        }
+
+        .cancel-confirm {
+            display: none;
+            margin-top: 1rem;
+            background: rgba(255,80,80,0.07);
+            border: 0.5px solid rgba(255,80,80,0.25);
+            border-radius: 0.6rem;
+            padding: 1rem 1.1rem;
+        }
+        .cancel-confirm p {
+            font-size: 0.875rem;
+            color: rgba(255,255,255,0.75);
+            line-height: 1.55;
+            margin-bottom: 0.85rem;
+        }
+        .cancel-confirm .confirm-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <span class="logo">Recuperatus PACT</span>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/reports">Reports</a>
+            <a href="/logout">Sign out</a>
+        </div>
+
+        <h1>Settings</h1>
+        <p class="subtitle">@Model.DisplayName</p>
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert error">@Model.ErrorMessage</div>
+        }
+        @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+        {
+            <div class="alert success">@Model.SuccessMessage</div>
+        }
+
+        @* ---- Timezone card ---- *@
+        <form method="post">
+            @Html.AntiForgeryToken()
+            <div class="card">
+                <div class="field">
+                    <label for="Timezone">Timezone</label>
+                    <select id="Timezone" name="Timezone">
+                        @foreach (var opt in RecuperatusPact.Pages.SettingsModel.TimezoneOptions)
+                        {
+                            if (opt.Value == Model.Timezone)
+                            {
+                                <option value="@opt.Value" selected>@opt.Label</option>
+                            }
+                            else
+                            {
+                                <option value="@opt.Value">@opt.Label</option>
+                            }
+                        }
+                    </select>
+                    <span class="field-help">
+                        Used so dates, streaks and check-in days reflect your local time.
+                        Currently: <strong>@Model.CurrentTimezone</strong>.
+                    </span>
+                </div>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn">Save timezone</button>
+                <a href="/dashboard" class="btn-ghost">Back to dashboard</a>
+            </div>
+        </form>
+
+        @* ---- Subscription card (paid users only) ---- *@
+        @if (Model.IsPaidUser)
+        {
+            <div class="card" style="margin-top: 2rem;">
+                <p class="card-title">Subscription</p>
+
+                <div class="plan-row">
+                    <span class="plan-badge">Active</span>
+                    <span class="plan-name">@Model.PlanDisplayName</span>
+                </div>
+
+                @if (Model.CancelAtPeriodEnd)
+                {
+                    <div class="cancel-notice">
+                        ⏳ Your subscription is scheduled to cancel.
+                        @if (Model.CurrentPeriodEnd.HasValue)
+                        {
+                            <text>You'll keep full access until <strong>@Model.CurrentPeriodEnd.Value.ToString("d MMMM yyyy")</strong>, then your account will revert to the Free plan.</text>
+                        }
+                        else
+                        {
+                            <text>You'll keep full access until the end of your current billing period.</text>
+                        }
+                    </div>
+                }
+                else
+                {
+                    @if (Model.CurrentPeriodEnd.HasValue)
+                    {
+                        <p style="font-size:0.875rem; color:rgba(255,255,255,0.5); margin-bottom:1rem;">
+                            Next renewal: @Model.CurrentPeriodEnd.Value.ToString("d MMMM yyyy")
+                        </p>
+                    }
+
+                    <button type="button" class="btn-danger" onclick="showCancelConfirm()">
+                        Cancel subscription
+                    </button>
+
+                    <div class="cancel-confirm" id="cancelConfirm">
+                        <p>
+                            Are you sure? You'll keep all features until
+                            @if (Model.CurrentPeriodEnd.HasValue)
+                            {
+                                <strong>@Model.CurrentPeriodEnd.Value.ToString("d MMMM yyyy")</strong>
+                            }
+                            else
+                            {
+                                <text>the end of your billing period</text>
+                            }
+                            , then your account will revert to the Free plan (2 PACTs, 1 partner per PACT).
+                        </p>
+                        <div class="confirm-actions">
+                            <form method="post" asp-page-handler="Cancel" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-danger">
+                                    Yes, cancel my subscription
+                                </button>
+                            </form>
+                            <button type="button" class="btn-ghost" style="background:none; border:none; cursor:pointer;"
+                                    onclick="hideCancelConfirm()">
+                                Keep my plan
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <script>
+        function showCancelConfirm() {
+            document.getElementById('cancelConfirm').style.display = 'block';
+        }
+        function hideCancelConfirm() {
+            document.getElementById('cancelConfirm').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,736 @@
+﻿@page
+@model RecuperatusPact.Pages.ReportsModel
+@{
+    ViewData["Title"] = "Reports";
+    Layout = null; // Use a custom layout or no layout for the reports page
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reports — Recuperatus PACT</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            align-items: center;
+        }
+
+            .nav a {
+                color: rgba(255,255,255,0.5);
+                font-size: 0.85rem;
+                text-decoration: none;
+            }
+
+                .nav a:hover {
+                    color: white;
+                }
+
+            .nav .logo {
+                color: #E8C84A;
+                font-weight: 500;
+                font-size: 1rem;
+                margin-right: auto;
+            }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+            .top-bar h1 {
+                font-size: 1.4rem;
+                font-weight: 500;
+            }
+
+            .top-bar p {
+                font-size: 0.85rem;
+                color: rgba(255,255,255,0.5);
+                margin-bottom: 2px;
+            }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: rgba(255,255,255,0.4);
+            padding: 0.6rem 1.25rem 0.75rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-bottom: -1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .tab.active {
+                color: white;
+                border-bottom-color: #E8C84A;
+                font-weight: 500;
+            }
+
+            .tab.locked {
+                color: rgba(255,255,255,0.25);
+                cursor: default;
+            }
+
+            .tab .lock {
+                font-size: 0.7rem;
+                opacity: 0.7;
+            }
+
+        .upgrade-panel {
+            border: 0.5px dashed rgba(232,200,74,0.4);
+            background: rgba(232,200,74,0.06);
+            border-radius: 0.75rem;
+            padding: 2rem 1.5rem;
+            text-align: center;
+        }
+
+            .upgrade-panel h3 {
+                font-family: 'Playfair Display', serif;
+                font-size: 1.2rem;
+                color: #E8C84A;
+                margin-bottom: 0.5rem;
+            }
+
+            .upgrade-panel p {
+                font-size: 0.9rem;
+                color: rgba(255,255,255,0.6);
+                line-height: 1.6;
+                margin-bottom: 1.25rem;
+                max-width: 400px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .upgrade-panel .btn-gold {
+                display: inline-block;
+                background: #E8C84A;
+                color: #1a1a2e;
+                padding: 0.6rem 1.5rem;
+                border-radius: 0.5rem;
+                font-size: 0.875rem;
+                font-weight: 500;
+                text-decoration: none;
+            }
+
+                .upgrade-panel .btn-gold:hover {
+                    background: #d4b43a;
+                }
+
+        .panel {
+            display: none;
+        }
+
+            .panel.active {
+                display: block;
+            }
+
+        .stats {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .stats-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.06);
+            border-radius: 0.75rem;
+            padding: 0.875rem;
+        }
+
+            .stat-card p {
+                font-size: 0.75rem;
+                color: rgba(255,255,255,0.5);
+                margin-bottom: 4px;
+            }
+
+            .stat-card span {
+                font-size: 1.4rem;
+                font-weight: 500;
+            }
+
+                .stat-card span.warn {
+                    color: #EF9F27;
+                }
+
+                .stat-card span.good {
+                    color: #90cc50;
+                }
+
+        .pact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .pact-card {
+            background: rgba(255,255,255,0.05);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+        }
+
+        .pact-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .badge {
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+
+        .badge-green {
+            background: rgba(99,153,34,0.2);
+            color: #90cc50;
+        }
+
+        .badge-blue {
+            background: rgba(24,95,165,0.2);
+            color: #6aabf0;
+        }
+
+        .badge-purple {
+            background: rgba(83,74,183,0.2);
+            color: #a89fec;
+        }
+
+        .badge-gold {
+            background: rgba(232,200,74,0.2);
+            color: #E8C84A;
+        }
+
+        .pact-title {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .pact-score {
+            text-align: right;
+        }
+
+            .pact-score .big {
+                font-size: 1.25rem;
+                font-weight: 500;
+            }
+
+            .pact-score .small {
+                font-size: 0.75rem;
+                color: rgba(255,255,255,0.45);
+            }
+
+        .progress-strip {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 0.6rem;
+        }
+
+            .progress-strip .seg {
+                flex: 1;
+                height: 8px;
+                border-radius: 4px;
+            }
+
+        .seg-done {
+            background: #639922;
+        }
+
+        .seg-missed {
+            background: #E24B4A;
+        }
+
+        .seg-future {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .pact-footer {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.45);
+        }
+
+            .pact-footer .warn {
+                color: #EF9F27;
+            }
+
+            .pact-footer strong {
+                color: white;
+            }
+
+        .chart-card {
+            background: rgba(255,255,255,0.05);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+        }
+
+            .chart-card h3 {
+                font-size: 0.85rem;
+                font-weight: 500;
+                color: rgba(255,255,255,0.6);
+                margin-bottom: 1rem;
+            }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 80px;
+            margin-bottom: 6px;
+        }
+
+        .bar-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .bar {
+            width: 100%;
+            border-radius: 3px 3px 0 0;
+            min-height: 2px;
+        }
+
+            .bar.good {
+                background: #639922;
+            }
+
+            .bar.warn {
+                background: #EF9F27;
+            }
+
+            .bar.bad {
+                background: #E24B4A;
+            }
+
+        .chart-labels {
+            display: flex;
+            gap: 4px;
+        }
+
+        .chart-label {
+            flex: 1;
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.3);
+            text-align: center;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+            .summary-table th {
+                text-align: right;
+                padding: 6px 0;
+                color: rgba(255,255,255,0.4);
+                font-weight: 400;
+                border-bottom: 0.5px solid rgba(255,255,255,0.08);
+            }
+
+                .summary-table th:first-child {
+                    text-align: left;
+                }
+
+            .summary-table td {
+                padding: 8px 0;
+                text-align: right;
+                border-bottom: 0.5px solid rgba(255,255,255,0.05);
+            }
+
+                .summary-table td:first-child {
+                    text-align: left;
+                }
+
+            .summary-table .rate-good {
+                color: #90cc50;
+            }
+
+            .summary-table .rate-warn {
+                color: #EF9F27;
+            }
+
+            .summary-table .backdated {
+                color: #EF9F27;
+            }
+
+        .error {
+            color: #ff9090;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty {
+            border: 2px dashed rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            text-align: center;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.9rem;
+        }
+
+            .empty a {
+                color: #E8C84A;
+                text-decoration: none;
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="nav">
+            <span class="logo">Recuperatus PACT</span>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/reports">Reports</a>
+            <a href="/logout">Sign out</a>
+        </div>
+
+        <div class="top-bar">
+            <div>
+                <p>@Model.DisplayName's progress</p>
+                <h1>Reports</h1>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <p class="error">@Model.ErrorMessage</p>
+        }
+
+        @if (!Model.Pacts.Any())
+        {
+            <div class="empty">
+                <p>No PACTs to report on yet.</p>
+                <p style="margin-top:0.5rem">
+                    <a href="/create-pact">Create your first PACT</a> to start tracking.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="tabs">
+                <button class="tab active" id="tab-week"
+                        onclick="switchTab('week')">
+                    This week
+                </button>
+                <button class="tab @(Model.FullReports ? "" : "locked")"
+                        id="tab-months"
+                        onclick="switchTab('months')">
+                    Last 3 months
+                    @if (!Model.FullReports)
+                    {
+                        <span class="lock" title="Upgrade for full reports">🔒</span>
+                    }
+                </button>
+                <button class="tab @(Model.FullReports ? "" : "locked")"
+                        id="tab-alltime"
+                        onclick="switchTab('alltime')">
+                    All time
+                    @if (!Model.FullReports)
+                    {
+                        <span class="lock" title="Upgrade for full reports">🔒</span>
+                    }
+                </button>
+            </div>
+
+            <div class="panel active" id="panel-week">
+                <div class="stats stats-4">
+                    <div class="stat-card">
+                        <p>Check-ins this week</p>
+                        <span>@Model.WeekTotalCheckins</span>
+                    </div>
+                    <div class="stat-card">
+                        <p>Completion rate</p>
+                        <span class="@(Model.WeekCompletionRate >= 70 ? "good" : "warn")">
+                            @Model.WeekCompletionRate%
+                        </span>
+                    </div>
+                    <div class="stat-card">
+                        <p>On time</p>
+                        <span class="good">
+                            @(Model.WeekTotalCheckins - Model.WeekTotalBackdated)
+                        </span>
+                    </div>
+                    <div class="stat-card">
+                        <p>Backdated</p>
+                        <span class="@(Model.WeekTotalBackdated > 0 ? "warn" : "")">
+                            @Model.WeekTotalBackdated
+                        </span>
+                    </div>
+                </div>
+
+                <div class="pact-list">
+                    @foreach (var pact in Model.Pacts)
+                    {
+                        var badgeClass = pact.Attribute?.Letter switch
+                        {
+                            "R" => "badge-green",
+                            "E" => "badge-blue",
+                            "C" => "badge-gold",
+                            "U" => "badge-purple",
+                            "P" => "badge-gold",
+                            "A" => "badge-green",
+                            "T" => "badge-blue",
+                            "S" => "badge-purple",
+                            _ => "badge-green"
+                        };
+
+                        var weekRate = pact.WeekExpected > 0
+                        ? (int)Math.Round((double)pact.WeekCompleted
+                        / pact.WeekExpected * 100)
+                        : 0;
+
+                        <div class="pact-card">
+                            <div class="pact-header">
+                                <div>
+                                    <span class="badge @badgeClass">
+                                        @pact.Attribute?.Letter — @pact.Attribute?.FullName
+                                    </span>
+                                    <p class="pact-title">@pact.Title</p>
+                                </div>
+                                <div class="pact-score">
+                                    <p class="big">@pact.WeekCompleted / @pact.WeekExpected</p>
+                                    <p class="small">@weekRate% this week</p>
+                                </div>
+                            </div>
+
+                            <div class="progress-strip">
+                                @foreach (var day in pact.WeekDays)
+                                {
+                                    if (day == null)
+                                    {
+                                        <div class="seg seg-future"></div>
+                                    }
+                                    else if (day == true)
+                                    {
+                                        <div class="seg seg-done"></div>
+                                    }
+                                    else
+                                    {
+                                        <div class="seg seg-missed"></div>
+                                    }
+                                }
+                            </div>
+
+                            <div class="pact-footer">
+                                <span>Streak: <strong>@pact.CurrentStreak day@(pact.CurrentStreak == 1 ? "" : "s")</strong></span>
+                                <span>Best: <strong>@pact.BestStreak day@(pact.BestStreak == 1 ? "" : "s")</strong></span>
+                                @if (pact.WeekBackdated > 0)
+                                {
+                                    <span class="warn">
+                                        @pact.WeekBackdated backdated this week
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="panel" id="panel-months">
+                @if (!Model.FullReports)
+                {
+                    <div class="upgrade-panel">
+                        <h3>Last 3 months — full reports</h3>
+                        <p>
+                            See your last 12 weeks of completion rates, backdated check-ins,
+                            and 3-month totals. Available on the PACT Promise (3 months free)
+                            and Paid plans.
+                        </p>
+                        <a href="/take-promise" class="btn-gold">Make the PACT Promise →</a>
+                    </div>
+                }
+                else
+                {
+                <div class="stats stats-3">
+                    <div class="stat-card">
+                        <p>Total check-ins</p>
+                        <span>@Model.MonthsTotalCheckins</span>
+                    </div>
+                    <div class="stat-card">
+                        <p>Avg weekly completion</p>
+                        <span class="@(Model.MonthsAvgCompletion >= 70 ? "good" : "warn")">
+                            @Model.MonthsAvgCompletion%
+                        </span>
+                    </div>
+                    <div class="stat-card">
+                        <p>Backdated (3 months)</p>
+                        <span class="@(Model.MonthsTotalBackdated > 0 ? "warn" : "")">
+                            @Model.MonthsTotalBackdated
+                        </span>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Weekly completion rate — last 12 weeks</h3>
+                    <div class="bar-chart">
+                        @foreach (var week in Model.WeeklySummaries)
+                        {
+                            var barClass = week.Rate >= 70 ? "good"
+                            : week.Rate >= 40 ? "warn" : "bad";
+                            var height = week.Expected > 0
+                            ? (int)Math.Max(week.Rate, 3) : 3;
+
+                            <div class="bar-wrap">
+                                <div class="bar @barClass"
+                                     style="height:@(height)%"
+                                     title="@week.WeekLabel: @week.Rate%">
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="chart-labels">
+                        @foreach (var week in Model.WeeklySummaries)
+                        {
+                            <span class="chart-label">@week.WeekLabel</span>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+
+            <div class="panel" id="panel-alltime">
+                @if (!Model.FullReports)
+                {
+                    <div class="upgrade-panel">
+                        <h3>All time — full reports</h3>
+                        <p>
+                            Per-PACT completion rates, best streaks, and lifetime totals.
+                            Available on the PACT Promise (3 months free) and Paid plans.
+                        </p>
+                        <a href="/take-promise" class="btn-gold">Make the PACT Promise →</a>
+                    </div>
+                }
+                else
+                {
+                <div class="stats stats-4">
+                    <div class="stat-card">
+                        <p>Total check-ins</p>
+                        <span>@Model.AllTimeTotalCheckins</span>
+                    </div>
+                    <div class="stat-card">
+                        <p>Active PACTs</p>
+                        <span>@Model.Pacts.Count</span>
+                    </div>
+                    <div class="stat-card">
+                        <p>Best streak</p>
+                        <span>@Model.AllTimeBestStreak day@(Model.AllTimeBestStreak == 1 ? "" : "s")</span>
+                    </div>
+                    <div class="stat-card">
+                        <p>Total backdated</p>
+                        <span class="@(Model.AllTimeTotalBackdated > 0 ? "warn" : "")">
+                            @Model.AllTimeTotalBackdated
+                        </span>
+                    </div>
+                </div>
+
+                <div class="pact-card">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>PACT</th>
+                                <th>Check-ins</th>
+                                <th>Rate</th>
+                                <th>Best streak</th>
+                                <th>Backdated</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pact in Model.Pacts)
+                            {
+                                var rate = pact.TotalExpected > 0
+                                ? (int)Math.Round((double)pact.TotalCompleted
+                                / pact.TotalExpected * 100)
+                                : 0;
+
+                                <tr>
+                                    <td>
+                                        @pact.Title
+                                        @if (pact.StatusId == "completed")
+                                        {
+                                            <span style="margin-left:6px; font-size:0.7rem; padding:1px 6px; border-radius:3px; background:rgba(99,153,34,0.18); color:#90cc50; font-weight:500; text-transform:uppercase; letter-spacing:0.05em;">
+                                                Completed
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>@pact.TotalCompleted</td>
+                                    <td class="@(rate >= 70 ? "rate-good" : "rate-warn")">
+                                        @rate%
+                                    </td>
+                                    <td>@pact.BestStreak days</td>
+                                    <td class="@(pact.TotalBackdated > 0 ? "backdated" : "")">
+                                        @pact.TotalBackdated
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                }
+            </div>
+        }
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            document.querySelectorAll('.tab')
+                .forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.panel')
+                .forEach(p => p.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.getElementById('panel-' + tab).classList.add('active');
+        }
+    </script>
+</body>
+</html>

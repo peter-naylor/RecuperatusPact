@@ -1,0 +1,735 @@
+@page "/pact/{id}"
+@model RecuperatusPact.Pages.PactModel
+@{
+    ViewData["Title"] = Model.Pact?.Title ?? "PACT Detail";
+    Layout = null;
+    var pact        = Model.Pact!;
+    var retro       = Model.Retrospective;
+    var reminder    = Model.Reminder;
+    var grade       = retro?.Grade ?? "";
+    var isCompleted = pact.StatusId == "completed";
+
+    // Reminder defaults
+    var remEnabled  = reminder?.IsActive ?? false;
+    var remFreq     = reminder?.FrequencyId ?? "daily";
+    // Strip seconds from Postgres time "HH:MM:SS" → "HH:MM"
+    var remTime     = reminder?.ReminderTime is { } rt && rt.Length >= 5
+                      ? rt[..5] : "08:00";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pact.Title — Recuperatus PACT</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .container { max-width: 640px; margin: 0 auto; }
+
+        /* ---- top bar ---- */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .back-link {
+            color: rgba(255,255,255,0.45);
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+        .back-link:hover { color: white; }
+
+        /* ---- header card ---- */
+        .header-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .attribute-badge {
+            display: inline-block;
+            background: rgba(51,51,204,0.3);
+            border: 1px solid rgba(51,51,204,0.5);
+            color: #a0a0ff;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.6rem;
+            border-radius: 99px;
+            margin-bottom: 0.75rem;
+        }
+        .pact-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #E8C84A;
+            margin-bottom: 0.4rem;
+        }
+        .pact-meta {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.45);
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 0.2rem 0.65rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        .status-completed { background: rgba(52,211,153,0.15); color: #34d399; }
+        .status-active    { background: rgba(51,51,204,0.2);   color: #a0a0ff; }
+
+        /* ---- stats row ---- */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 0.75rem;
+            padding: 1rem 0.75rem;
+            text-align: center;
+        }
+        .stat-num {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #E8C84A;
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: 0.3rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* ---- section heading ---- */
+        .section-heading {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.35);
+            margin-bottom: 0.75rem;
+        }
+
+        /* ---- retro card ---- */
+        .retro-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .retro-card h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            color: white;
+        }
+
+        /* grade toggle */
+        .grade-row {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+        .grade-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 0.6rem;
+            border: 2px solid rgba(255,255,255,0.12);
+            background: transparent;
+            color: rgba(255,255,255,0.5);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: center;
+        }
+        .grade-btn.selected-plus {
+            border-color: #34d399;
+            background: rgba(52,211,153,0.12);
+            color: #34d399;
+        }
+        .grade-btn.selected-minus {
+            border-color: #f87171;
+            background: rgba(248,113,113,0.12);
+            color: #f87171;
+        }
+        .grade-label {
+            display: block;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-top: 0.2rem;
+        }
+
+        .field { margin-bottom: 1.1rem; }
+        .field label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 0.4rem;
+        }
+        .field textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 0.5rem;
+            color: white;
+            padding: 0.65rem 0.85rem;
+            font-size: 0.9rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            outline: none;
+        }
+        .field textarea:focus { border-color: #3333CC; }
+        .field textarea::placeholder { color: rgba(255,255,255,0.2); }
+
+        .btn-save {
+            width: 100%;
+            background: #3333CC;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 0.25rem;
+        }
+        .btn-save:hover { background: #2222AA; }
+
+        /* ---- messages ---- */
+        .success-msg {
+            background: rgba(52,211,153,0.12);
+            border: 1px solid rgba(52,211,153,0.3);
+            color: #34d399;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+        .error-msg {
+            background: rgba(255,80,80,0.12);
+            border: 1px solid rgba(255,80,80,0.3);
+            color: #ff9090;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ---- upgrade nudge ---- */
+        .upgrade-nudge {
+            background: rgba(232,200,74,0.08);
+            border: 1px solid rgba(232,200,74,0.2);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            text-align: center;
+            color: rgba(232,200,74,0.8);
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+        .upgrade-nudge a {
+            color: #E8C84A;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* ---- share bar ---- */
+        .share-bar {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .share-bar-label {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.4);
+            flex-shrink: 0;
+        }
+        .share-url {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.55);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-family: monospace;
+        }
+        .share-copy-btn {
+            background: rgba(51,51,204,0.25);
+            border: 1px solid rgba(51,51,204,0.4);
+            color: #a0a0ff;
+            border-radius: 0.4rem;
+            padding: 0.3rem 0.75rem;
+            font-size: 0.78rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .share-copy-btn:hover { background: rgba(51,51,204,0.4); }
+
+        /* ---- visibility card ---- */
+        .visibility-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .visibility-card h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            color: white;
+        }
+        .vis-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 1rem;
+        }
+        .vis-opt {
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 0.5rem;
+            padding: 0.65rem 0.5rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+            background: transparent;
+            color: white;
+        }
+        .vis-opt:hover { border-color: rgba(255,255,255,0.3); }
+        .vis-opt.selected {
+            border-color: #3333CC;
+            background: rgba(51,51,204,0.2);
+        }
+        .vis-opt p { font-size: 0.85rem; font-weight: 500; }
+        .vis-opt span { font-size: 0.7rem; color: rgba(255,255,255,0.4); display: block; margin-top: 2px; }
+
+        /* ---- active PACT notice ---- */
+        .active-notice {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            text-align: center;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.875rem;
+        }
+
+        /* ---- reminder card ---- */
+        .reminder-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .reminder-card h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            color: white;
+        }
+        .reminder-toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.12);
+            border-radius: 99px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .toggle-slider:before {
+            content: '';
+            position: absolute;
+            width: 18px; height: 18px;
+            left: 3px; top: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+        .toggle-switch input:checked + .toggle-slider { background: #3333CC; }
+        .toggle-switch input:checked + .toggle-slider:before { transform: translateX(20px); }
+        .toggle-label {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.75);
+        }
+
+        .reminder-fields { margin-top: 0.25rem; }
+        .field select {
+            width: 100%;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 0.5rem;
+            color: white;
+            padding: 0.6rem 0.85rem;
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            appearance: none;
+        }
+        .field select:focus { border-color: #3333CC; }
+        .field select option { background: #1a1a2e; }
+        .field input[type="time"] {
+            width: 100%;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 0.5rem;
+            color: white;
+            padding: 0.6rem 0.85rem;
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+        }
+        .field input[type="time"]:focus { border-color: #3333CC; }
+        .time-note {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.3);
+            margin-top: 0.35rem;
+        }
+
+        /* hidden grade input */
+        #gradeInput { display: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="top-bar">
+        <a href="/dashboard" class="back-link">← Back to dashboard</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="success-msg">@Model.SuccessMessage</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="error-msg">@Model.ErrorMessage</div>
+    }
+
+    @* ---- Header ---- *@
+    <div class="header-card">
+        @if (pact.Attribute != null)
+        {
+            <div class="attribute-badge">@pact.Attribute.Letter — @pact.Attribute.FullName</div>
+        }
+        <div class="pact-title">
+            @pact.Title
+            <span class="status-pill @(isCompleted ? "status-completed" : "status-active")">
+                @(isCompleted ? "Completed" : "Active")
+            </span>
+        </div>
+        <div class="pact-meta">
+            @pact.FrequencyValue× @(pact.FrequencyType?.Label ?? "")
+            @if (DateTime.TryParse(pact.StartDate, out var startD))
+            {
+                <span> · Started @startD.ToString("d MMM yyyy")</span>
+            }
+            @if (pact.CompletedAt.HasValue)
+            {
+                var endLocal = UserClock.LocalDateOf(pact.CompletedAt.Value, Model.UserTimezone);
+                <span> · Completed @endLocal.ToString("d MMM yyyy")</span>
+            }
+        </div>
+    </div>
+
+    @* ---- Stats ---- *@
+    @if (isCompleted)
+    {
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-num">@Model.CompletedDays</div>
+                <div class="stat-label">Days done</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num">@Model.TotalDays</div>
+                <div class="stat-label">Total days</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num">@Model.CompletionRate<span style="font-size:1rem">%</span></div>
+                <div class="stat-label">Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num">@Model.BestStreak</div>
+                <div class="stat-label">Best streak</div>
+            </div>
+        </div>
+    }
+
+    @* ---- Share bar (public PACTs only) ---- *@
+    @if (pact.Visibility == "public")
+    {
+        var shareUrl = $"{Request.Scheme}://{Request.Host}/p/{pact.Id}";
+        <div class="share-bar">
+            <span class="share-bar-label">🔗 Public link</span>
+            <span class="share-url" id="shareUrlText">@shareUrl</span>
+            <button class="share-copy-btn" onclick="copyShareUrl()">Copy</button>
+        </div>
+    }
+
+    @* ---- Visibility management ---- *@
+    <p class="section-heading" style="margin-bottom:0.75rem">Visibility & sharing</p>
+    <div class="visibility-card">
+        <h2>Who can see this PACT?</h2>
+        <form method="post" asp-page-handler="SaveVisibility" asp-route-id="@pact.Id">
+            @Html.AntiForgeryToken()
+            <div class="vis-options">
+                <button type="button"
+                        class="vis-opt @(pact.Visibility == "private" || string.IsNullOrEmpty(pact.Visibility) ? "selected" : "")"
+                        onclick="setVis('private')">
+                    <p>🔒 Private</p>
+                    <span>Only you</span>
+                </button>
+                <button type="button"
+                        class="vis-opt @(pact.Visibility == "partners_only" ? "selected" : "")"
+                        onclick="setVis('partners_only')">
+                    <p>👥 Partners</p>
+                    <span>People you invite</span>
+                </button>
+                <button type="button"
+                        class="vis-opt @(pact.Visibility == "public" ? "selected" : "")"
+                        onclick="setVis('public')">
+                    <p>🌐 Public</p>
+                    <span>Anyone with the link</span>
+                </button>
+            </div>
+            <input type="hidden" name="visibility" id="visInput" value="@pact.Visibility" />
+            <button type="submit" class="btn-save">Save visibility</button>
+        </form>
+    </div>
+
+    @* ---- Retrospective ---- *@
+    @if (isCompleted)
+    {
+        <p class="section-heading">Retrospective</p>
+
+        @if (!Model.AllowRetro)
+        {
+            <div class="upgrade-nudge">
+                Retrospectives are available on the <strong>Promise</strong> and <strong>Paid</strong> plans.<br />
+                <a href="/pricing">View plans →</a>
+            </div>
+        }
+        else
+        {
+            <div class="retro-card">
+                <h2>@(retro != null ? "Your retrospective" : "How did this PACT go?")</h2>
+
+                <form method="post" asp-page-handler="SaveRetro" asp-route-id="@pact.Id">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="gradeInput" name="grade" value="@grade" />
+
+                    @* Grade toggle *@
+                    <div class="grade-row">
+                        <button type="button"
+                                class="grade-btn @(grade == "+" ? "selected-plus" : "")"
+                                onclick="selectGrade('+')">
+                            +<span class="grade-label">Positive</span>
+                        </button>
+                        <button type="button"
+                                class="grade-btn @(grade == "-" ? "selected-minus" : "")"
+                                onclick="selectGrade('-')">
+                            −<span class="grade-label">Needs work</span>
+                        </button>
+                    </div>
+
+                    <div class="field">
+                        <label>What went well? <span style="color:rgba(255,255,255,0.25)">(optional)</span></label>
+                        <textarea name="wentWell"
+                                  placeholder="The habits that stuck, wins you're proud of…">@(retro?.WentWell ?? "")</textarea>
+                    </div>
+
+                    <div class="field">
+                        <label>What went poorly? <span style="color:rgba(255,255,255,0.25)">(optional)</span></label>
+                        <textarea name="wentPoorly"
+                                  placeholder="What made it hard, what kept slipping…">@(retro?.WentPoorly ?? "")</textarea>
+                    </div>
+
+                    <div class="field">
+                        <label>Next actions <span style="color:rgba(255,255,255,0.25)">(optional)</span></label>
+                        <textarea name="nextActions"
+                                  placeholder="What you'd do differently, what to carry forward…">@(retro?.NextActions ?? "")</textarea>
+                    </div>
+
+                    <button type="submit" class="btn-save">
+                        @(retro != null ? "Update retrospective" : "Save retrospective")
+                    </button>
+                </form>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="active-notice">
+            Retrospectives are written when a PACT is completed.<br />
+            Keep going — you can reflect when you're done.
+        </div>
+    }
+
+    @* ---- Reminders (active PACTs only) ---- *@
+    @if (!isCompleted)
+    {
+        <p class="section-heading" style="margin-top:1.5rem">Reminders</p>
+
+        @if (!Model.AllowReminders)
+        {
+            <div class="upgrade-nudge">
+                Reminders are available on the <strong>Promise</strong> and <strong>Paid</strong> plans.<br />
+                <a href="/pricing">View plans →</a>
+            </div>
+        }
+        else
+        {
+            <div class="reminder-card">
+                <h2>@(reminder != null && reminder.IsActive ? "Your reminder" : "Set up a reminder")</h2>
+
+                <form method="post" asp-page-handler="SaveReminder" asp-route-id="@pact.Id"
+                      id="reminderForm">
+                    @Html.AntiForgeryToken()
+
+                    @* Enable / disable toggle *@
+                    <div class="reminder-toggle-row">
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="enabled" value="true"
+                                   id="reminderEnabled"
+                                   @(remEnabled ? "checked" : "")
+                                   onchange="onReminderToggle()" />
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label" id="toggleLabel">
+                            @(remEnabled ? "Reminder on" : "Reminder off")
+                        </span>
+                    </div>
+
+                    @* Fields — only visible when enabled *@
+                    <div class="reminder-fields" id="reminderFields"
+                         style="@(remEnabled ? "" : "display:none")">
+
+                        <div class="field">
+                            <label>Frequency</label>
+                            <select name="frequencyId" id="frequencySelect"
+                                    onchange="onFrequencyChange()">
+                                @foreach (var opt in PactModel.FrequencyOptions)
+                                {
+                                    <option value="@opt.Id"
+                                            selected="@(remFreq == opt.Id)"
+                                            data-hides-time="@opt.HidesTimePicker.ToString().ToLower()">
+                                        @opt.Label
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="field" id="timeField"
+                             style="@(remFreq == "one_hour_before" ? "display:none" : "")">
+                            <label>Send at</label>
+                            <input type="time" name="reminderTime" value="@remTime" />
+                            <p class="time-note">Times are in your local timezone (@Model.UserTimezone).</p>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn-save" style="margin-top:0.75rem">
+                        @(reminder != null ? "Update reminder" : "Save reminder")
+                    </button>
+                </form>
+            </div>
+        }
+    }
+
+</div>
+<script>
+    function setVis(val) {
+        document.getElementById('visInput').value = val;
+        document.querySelectorAll('.vis-opt').forEach(el => el.classList.remove('selected'));
+        event.currentTarget.classList.add('selected');
+    }
+
+    function copyShareUrl() {
+        var url = document.getElementById('shareUrlText')?.textContent?.trim();
+        if (!url) return;
+        navigator.clipboard.writeText(url).then(function() {
+            var btn = document.querySelector('.share-copy-btn');
+            if (!btn) return;
+            btn.textContent = 'Copied!';
+            setTimeout(function() { btn.textContent = 'Copy'; }, 2000);
+        }).catch(function() {
+            // Fallback for older browsers
+            var ta = document.createElement('textarea');
+            ta.value = url;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+        });
+    }
+
+    function selectGrade(g) {
+        document.getElementById('gradeInput').value = g;
+        document.querySelectorAll('.grade-btn').forEach(btn => {
+            btn.classList.remove('selected-plus', 'selected-minus');
+        });
+        const btns = document.querySelectorAll('.grade-btn');
+        if (g === '+') btns[0].classList.add('selected-plus');
+        else           btns[1].classList.add('selected-minus');
+    }
+
+    function onReminderToggle() {
+        const cb     = document.getElementById('reminderEnabled');
+        const fields = document.getElementById('reminderFields');
+        const label  = document.getElementById('toggleLabel');
+        if (!fields) return;
+        fields.style.display = cb.checked ? '' : 'none';
+        label.textContent    = cb.checked ? 'Reminder on' : 'Reminder off';
+    }
+
+    function onFrequencyChange() {
+        const sel       = document.getElementById('frequencySelect');
+        const timeField = document.getElementById('timeField');
+        if (!sel || !timeField) return;
+        const chosen = sel.options[sel.selectedIndex];
+        timeField.style.display =
+            chosen.dataset.hidesTime === 'true' ? 'none' : '';
+    }
+</script>
+</body>
+</html>

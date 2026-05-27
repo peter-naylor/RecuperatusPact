@@ -1,0 +1,651 @@
+﻿@page "/pact-promise"
+@model RecuperatusPact.Pages.PactPromiseModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The PACT Promise — Recuperatus PACT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        nav {
+            padding: 1.5rem 0;
+        }
+
+            nav .inner {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+        .logo {
+            color: #E8C84A;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+            .nav-links a {
+                color: rgba(255,255,255,0.5);
+                font-size: 0.875rem;
+            }
+
+                .nav-links a:hover {
+                    color: white;
+                }
+
+        .btn-primary {
+            background: #3333CC;
+            color: white;
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+            .btn-primary:hover {
+                background: #2222AA;
+            }
+
+        .page-hero {
+            text-align: center;
+            padding: 3rem 0 2.5rem;
+            border-bottom: 0.5px solid rgba(255,255,255,0.08);
+            margin-bottom: 3rem;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(232,200,74,0.12);
+            border: 0.5px solid rgba(232,200,74,0.3);
+            border-radius: 2rem;
+            padding: 0.3rem 1rem;
+            font-size: 0.75rem;
+            color: #E8C84A;
+            margin-bottom: 1.25rem;
+            letter-spacing: 0.06em;
+        }
+
+        .page-hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .page-hero p {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.6);
+            max-width: 480px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .section {
+            margin-bottom: 3rem;
+        }
+
+            .section p {
+                font-size: 0.95rem;
+                color: rgba(255,255,255,0.65);
+                line-height: 1.75;
+                margin-bottom: 1rem;
+            }
+
+                .section p:last-child {
+                    margin-bottom: 0;
+                }
+
+        .commitments {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .commitment {
+            background: rgba(255,255,255,0.04);
+            border: 0.5px solid rgba(255,255,255,0.08);
+            border-radius: 0.75rem;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            gap: 1.25rem;
+            align-items: flex-start;
+        }
+
+        .commitment-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(232,200,74,0.12);
+            border: 0.5px solid rgba(232,200,74,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #E8C84A;
+            flex-shrink: 0;
+        }
+
+        .commitment-content h3 {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: white;
+            margin-bottom: 0.4rem;
+        }
+
+        .commitment-content p {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.55);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .what-you-get {
+            background: rgba(51,51,204,0.1);
+            border: 0.5px solid rgba(51,51,204,0.3);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+            .what-you-get h3 {
+                font-size: 0.95rem;
+                font-weight: 500;
+                color: #6aabf0;
+                margin-bottom: 1rem;
+            }
+
+            .what-you-get ul {
+                list-style: none;
+                padding: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+                .what-you-get ul li {
+                    font-size: 0.875rem;
+                    color: rgba(255,255,255,0.7);
+                    display: flex;
+                    gap: 10px;
+                    align-items: flex-start;
+                }
+
+                    .what-you-get ul li svg {
+                        flex-shrink: 0;
+                        margin-top: 2px;
+                    }
+
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+
+            .timeline::before {
+                content: '';
+                position: absolute;
+                left: 15px;
+                top: 16px;
+                bottom: 16px;
+                width: 0.5px;
+                background: rgba(255,255,255,0.1);
+            }
+
+        .timeline-item {
+            display: flex;
+            gap: 1.25rem;
+            align-items: flex-start;
+            padding-bottom: 1.5rem;
+        }
+
+            .timeline-item:last-child {
+                padding-bottom: 0;
+            }
+
+        .timeline-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+            border: 0.5px solid rgba(255,255,255,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.5);
+            z-index: 1;
+        }
+
+            .timeline-dot.gold {
+                background: rgba(232,200,74,0.15);
+                border-color: rgba(232,200,74,0.4);
+                color: #E8C84A;
+            }
+
+        .timeline-content h4 {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-content p {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+            line-height: 1.55;
+            margin: 0;
+        }
+
+        .faq {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .faq-item {
+            border-bottom: 0.5px solid rgba(255,255,255,0.08);
+            padding-bottom: 1rem;
+        }
+
+            .faq-item:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+
+            .faq-item h4 {
+                font-size: 0.9rem;
+                font-weight: 500;
+                color: white;
+                margin-bottom: 0.5rem;
+            }
+
+            .faq-item p {
+                font-size: 0.82rem;
+                color: rgba(255,255,255,0.55);
+                line-height: 1.6;
+                margin: 0;
+            }
+
+        .cta-strip {
+            background: rgba(232,200,74,0.08);
+            border: 0.5px solid rgba(232,200,74,0.25);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+            .cta-strip h2 {
+                font-family: 'Playfair Display', serif;
+                font-size: 1.4rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .cta-strip p {
+                font-size: 0.9rem;
+                color: rgba(255,255,255,0.6);
+                margin-bottom: 1.5rem;
+                line-height: 1.6;
+            }
+
+        .btn-gold {
+            display: inline-block;
+            background: #E8C84A;
+            color: #1a1a2e;
+            padding: 0.75rem 2.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+            .btn-gold:hover {
+                background: #d4b43a;
+            }
+
+        .btn-ghost {
+            display: inline-block;
+            color: rgba(255,255,255,0.5);
+            font-size: 0.85rem;
+            margin-top: 0.75rem;
+        }
+
+            .btn-ghost:hover {
+                color: white;
+            }
+
+        .divider {
+            border: none;
+            border-top: 0.5px solid rgba(255,255,255,0.08);
+            margin: 3rem 0;
+        }
+
+        footer {
+            border-top: 0.5px solid rgba(255,255,255,0.08);
+            padding: 1.5rem 0;
+        }
+
+            footer .inner {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            footer .tagline {
+                font-size: 0.78rem;
+                color: rgba(255,255,255,0.3);
+                font-style: italic;
+            }
+
+            footer a {
+                font-size: 0.78rem;
+                color: rgba(255,255,255,0.3);
+            }
+
+                footer a:hover {
+                    color: rgba(255,255,255,0.6);
+                }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <nav>
+            <div class="inner">
+                <a href="/" class="logo">Recuperatus PACT</a>
+                <div class="nav-links">
+                    @if (Model.IsSignedIn)
+                    {
+                        <a href="/dashboard">Dashboard</a>
+                        <a href="/reports">Reports</a>
+                        <a href="/how-it-works">How it works</a>
+                        <a href="/pricing">Pricing</a>
+                        <a href="/logout">Sign out</a>
+                    }
+                    else
+                    {
+                        var topCta = Model.PrimaryCta();
+                        <a href="/">Home</a>
+                        <a href="/how-it-works">How it works</a>
+                        <a href="/pricing">Pricing</a>
+                        <a href="/login">Sign in</a>
+                        <a href="@topCta.Href" class="btn-primary">@topCta.Label</a>
+                    }
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <div class="container">
+        <div class="page-hero">
+            <div class="hero-badge">Full access · Free for 3 months</div>
+            <h1>The PACT Promise</h1>
+            <p>
+                We believe the people most likely to benefit from Recuperatus PACT
+                are the ones who are genuinely ready to change. The PACT Promise
+                is how we find each other.
+            </p>
+        </div>
+
+        <div class="section">
+            <p>
+                Most apps just ask for your email address. We ask for something more —
+                five commitments to yourself. Not to us. Not to your accountability partner.
+                To yourself.
+            </p>
+            <p>
+                In return, you get full access to Recuperatus PACT free for three months.
+                No credit card. No catch. Just a genuine belief that if you're ready to
+                make these commitments, you deserve the full toolkit to honour them.
+            </p>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="section">
+            <div class="commitments">
+
+                <div class="commitment">
+                    <div class="commitment-number">1</div>
+                    <div class="commitment-content">
+                        <h3>I commit to showing up</h3>
+                        <p>
+                            Consistency is the mechanism of change. I will check in regularly
+                            and give this process a genuine chance — even on the days it feels hard.
+                            I understand that the habit of logging in is itself a habit worth building.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="commitment">
+                    <div class="commitment-number">2</div>
+                    <div class="commitment-content">
+                        <h3>I take responsibility for my change</h3>
+                        <p>
+                            Lasting health change requires me to play an active role.
+                            I am not here to be fixed by an app or a framework — I am here to build
+                            something for myself. I understand that Recuperatus PACT is a tool,
+                            and that I am the one who does the work.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="commitment">
+                    <div class="commitment-number">3</div>
+                    <div class="commitment-content">
+                        <h3>I know my reason</h3>
+                        <p>
+                            I have a personal reason for being here that matters enough to act on.
+                            I don't need to share it with anyone — but I know what it is,
+                            and I will come back to it when things get difficult.
+                            My reason is mine, and it is enough.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="commitment">
+                    <div class="commitment-number">4</div>
+                    <div class="commitment-content">
+                        <h3>I respect my accountability partner</h3>
+                        <p>
+                            If I invite someone to support my journey, I understand they are
+                            giving their time and attention. I commit to honouring that relationship —
+                            checking in, being honest, and not disappearing without a word.
+                            Their support is a gift, and I will treat it as one.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="commitment">
+                    <div class="commitment-number">5</div>
+                    <div class="commitment-content">
+                        <h3>I will start again</h3>
+                        <p>
+                            I understand that missing days is normal and human.
+                            I commit to treating setbacks with self-compassion rather than self-judgement.
+                            The measure of my commitment is not whether I miss days —
+                            it is whether I start again. I will always start again.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="section">
+            <div class="what-you-get">
+                <h3>What you get in return</h3>
+                <ul>
+                    <li>
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                            <path d="M2.5 7L5.5 10L11.5 4" stroke="#639922" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        Full access to Recuperatus PACT — unlimited PACTs and partners
+                    </li>
+                    <li>
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                            <path d="M2.5 7L5.5 10L11.5 4" stroke="#639922" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        Complete reports — this week, last 3 months, and all time
+                    </li>
+                    <li>
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                            <path d="M2.5 7L5.5 10L11.5 4" stroke="#639922" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        A 90-day support email journey — encouragement, evidence, and honesty
+                    </li>
+                    <li>
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                            <path d="M2.5 7L5.5 10L11.5 4" stroke="#639922" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        Retrospectives and reminders when they're built
+                    </li>
+                    <li>
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                            <path d="M2.5 7L5.5 10L11.5 4" stroke="#639922" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        No credit card required — for 3 full months
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="section">
+            <p style="font-size:0.72rem; font-weight:500; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:1.25rem;">What happens over 90 days</p>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot gold">Day 1</div>
+                    <div class="timeline-content">
+                        <h4>You make the promise and get started</h4>
+                        <p>Create your first PACT, invite an accountability partner, and begin checking in. Full access from day one.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">Day 7</div>
+                    <div class="timeline-content">
+                        <h4>First milestone</h4>
+                        <p>One week in. Research shows people who make it to seven days are significantly more likely to still be going at thirty.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">Day 30</div>
+                    <div class="timeline-content">
+                        <h4>Your first reflection</h4>
+                        <p>We'll send you a personal summary of what you've built — check-ins, streaks, and PACTs active.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">Day 75</div>
+                    <div class="timeline-content">
+                        <h4>Heads up — two weeks to go</h4>
+                        <p>No surprises. We'll let you know what happens at day 90 with plenty of notice.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot gold">Day 90</div>
+                    <div class="timeline-content">
+                        <h4>Your choice</h4>
+                        <p>Continue on the full paid plan at $9 USD/month, or stay on the free tier with 2 PACTs and 1 partner. Your data is always yours either way.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="section">
+            <p style="font-size:0.72rem; font-weight:500; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:1.25rem;">Common questions</p>
+            <div class="faq">
+                <div class="faq-item">
+                    <h4>Do I have to make the PACT Promise to use Recuperatus PACT?</h4>
+                    <p>No. You can start on the free tier — 2 PACTs, 1 accountability partner per PACT, and this week's reports — without making any commitment. The PACT Promise is for people who want full access and are ready to commit to the process.</p>
+                </div>
+                <div class="faq-item">
+                    <h4>Is there really no credit card required?</h4>
+                    <p>Really. For the full 3 months. We'll ask for payment details at day 90 if you want to continue on the paid plan. If you don't, you'll drop to the free tier automatically — no awkward cancellation required.</p>
+                </div>
+                <div class="faq-item">
+                    <h4>What if I make the promise and then life gets in the way?</h4>
+                    <p>That's commitment 5 — you start again. The promise isn't a performance standard, it's an intention. Missing days doesn't break it. Giving up does. And even then, the door is always open.</p>
+                </div>
+                <div class="faq-item">
+                    <h4>Can I audit or verify the commitments?</h4>
+                    <p>No — and we have no interest in doing so. The commitments are between you and yourself. We just ask that you take them seriously when you make them.</p>
+                </div>
+                <div class="faq-item">
+                    <h4>What happens to my data if I don't continue after 90 days?</h4>
+                    <p>Your data stays in your account on the free tier. Your check-in history, streaks, and PACTs are yours. You just move back to the 2 PACT limit going forward.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cta-strip">
+            <h2>Ready to make the promise?</h2>
+            <p>It takes less than two minutes. No credit card. Full access for 3 months.</p>
+            @{
+                var primary = Model.PrimaryCta();
+                var secondary = Model.SecondaryCta();
+            }
+            <a href="@primary.Href" class="btn-gold">@primary.Label</a>
+            <br />
+            <a href="@secondary.Href" class="btn-ghost">@secondary.Label</a>
+        </div>
+
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="inner">
+                <span class="logo">Recuperatus PACT</span>
+                <span class="tagline">Don't wait for a diagnosis to start living well.</span>
+                <a href="https://recuperatus.com" target="_blank">recuperatus.com</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

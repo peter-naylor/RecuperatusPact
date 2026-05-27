@@ -1,0 +1,217 @@
+﻿@page
+@model RecuperatusPact.Pages.RegisterModel
+@using Microsoft.Extensions.Options
+@inject IOptions<RecuperatusPact.TurnstileSettings> TurnstileOptions
+@{
+    ViewData["Title"] = "Create Account";
+    Layout = null; // Use a custom layout or no layout for the registration page
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Account — Recuperatus PACT</title>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #1a1a2e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+        }
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+            color: #E8C84A;
+        }
+        p.subtitle {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 2rem;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            margin-bottom: 1.25rem;
+        }
+        label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.5);
+        }
+        input {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 0.5rem;
+            color: white;
+            padding: 0.6rem 0.85rem;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        input:focus {
+            border-color: #3333CC;
+        }
+        button {
+            width: 100%;
+            background: #3333CC;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+        button:hover { background: #2222AA; }
+        .error {
+            background: rgba(255,80,80,0.15);
+            border: 1px solid rgba(255,80,80,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            color: #ff9090;
+            margin-bottom: 1.25rem;
+        }
+        .footer-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.4);
+        }
+        .footer-link a {
+            color: #E8C84A;
+            text-decoration: none;
+        }
+        .notice {
+            background: rgba(232,200,74,0.12);
+            border: 0.5px solid rgba(232,200,74,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.82rem;
+            color: rgba(232,200,74,0.9);
+            margin-bottom: 1.25rem;
+            line-height: 1.5;
+        }
+        .beta-banner {
+            background: rgba(51,51,204,0.15);
+            border: 0.5px solid rgba(51,51,204,0.4);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+        .beta-banner strong { color: #a0a0ff; }
+        /* Honeypot field — visually off-screen so real users never see it.
+           Bots that blindly fill every input will populate it and get caught. */
+        .hp-field {
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Create Account</h1>
+        <p class="subtitle">Start your first PACT today.</p>
+
+        <div class="beta-banner">
+            <strong>You're joining the Recuperatus PACT beta.</strong><br />
+            We're a small team and your feedback genuinely shapes the product.
+            Thanks for being here early.
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.PlanNotice))
+        {
+            <div class="notice">@Model.PlanNotice</div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="error">@Model.ErrorMessage</div>
+        }
+
+        <form method="post">
+            <input type="hidden" name="plan" value="@Model.SelectedPlan" />
+            <input type="hidden" name="timezone" id="tz-field" value="UTC" />
+            <input type="hidden" name="source" id="source-field" value="@Model.SignupSource" />
+            @* Honeypot: real users never see or fill this; bots that fill every
+               field automatically will be silently rejected server-side. *@
+            <div class="hp-field" aria-hidden="true">
+                <label for="website">Website</label>
+                <input type="text" name="website" id="website"
+                       tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="field">
+                <label>Display Name</label>
+                <input type="text" name="DisplayName" placeholder="How you'll appear to others" required />
+            </div>
+            <div class="field">
+                <label>Email</label>
+                <input type="email" name="Email" placeholder="you@example.com" required />
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" name="Password" placeholder="At least 8 characters" required />
+            </div>
+            @* Cloudflare Turnstile — renders invisibly for legitimate traffic,
+               shows a challenge only when Cloudflare's risk scoring flags the
+               request. The widget injects a hidden cf-turnstile-response field
+               into the form automatically before submit. *@
+            <div class="cf-turnstile"
+                 data-sitekey="@TurnstileOptions.Value.SiteKey"
+                 data-theme="dark"
+                 style="margin-bottom: 0.5rem;"></div>
+            <button type="submit">Create Account</button>
+        </form>
+
+        <div class="footer-link">
+            Already have an account? <a href="/login">Sign in</a>
+        </div>
+        <div class="footer-link" style="margin-top:0.75rem;">
+            Not sure yet? <a href="/how-it-works">See how it works →</a>
+        </div>
+    </div>
+    <script>
+        // Fill the hidden field with the user's IANA timezone so we can
+        // store it on their profile at signup. Falls back to UTC if the
+        // browser doesn't support Intl.DateTimeFormat for any reason —
+        // /settings can fix it later.
+        try {
+            var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            if (tz) document.getElementById('tz-field').value = tz;
+        } catch (e) { /* leave default */ }
+        // Capture the ?source= query parameter (e.g. linkedin, reddit) so the
+        // server can persist it against the user at signup. The server-side
+        // value is already set if the page was rendered with a source param,
+        // but reading it from JS here handles any edge cases where the hidden
+        // field value wasn't pre-populated.
+        try {
+            var src = new URLSearchParams(window.location.search).get('source');
+            if (src) document.getElementById('source-field').value = src;
+        } catch (e) { /* leave default */ }
+    </script>
+</body>
+</html>

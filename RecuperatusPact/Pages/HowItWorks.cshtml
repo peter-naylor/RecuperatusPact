@@ -1,0 +1,706 @@
+﻿@page "/how-it-works"
+@model RecuperatusPact.Pages.HowItWorksModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How it works — Recuperatus PACT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        nav {
+            padding: 1.5rem 0;
+        }
+
+            nav .inner {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+        .logo {
+            color: #E8C84A;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+            .nav-links a {
+                color: rgba(255,255,255,0.5);
+                font-size: 0.875rem;
+            }
+
+                .nav-links a:hover {
+                    color: white;
+                }
+
+        .btn-primary {
+            background: #3333CC;
+            color: white;
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+            .btn-primary:hover {
+                background: #2222AA;
+            }
+
+        .page-hero {
+            text-align: center;
+            padding: 3rem 0;
+            border-bottom: 0.5px solid rgba(255,255,255,0.08);
+            margin-bottom: 3rem;
+        }
+
+            .page-hero h1 {
+                font-family: 'Playfair Display', serif;
+                font-size: 2rem;
+                font-weight: 700;
+                margin-bottom: 0.75rem;
+            }
+
+            .page-hero p {
+                font-size: 1rem;
+                color: rgba(255,255,255,0.6);
+                max-width: 480px;
+                margin: 0 auto;
+                line-height: 1.65;
+            }
+
+        .section {
+            margin-bottom: 3.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #3333CC;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .section p {
+            color: rgba(255,255,255,0.65);
+            line-height: 1.7;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+            .section p:last-child {
+                margin-bottom: 0;
+            }
+
+        .highlight-box {
+            background: rgba(232,200,74,0.08);
+            border: 0.5px solid rgba(232,200,74,0.25);
+            border-radius: 0.75rem;
+            padding: 1.25rem 1.5rem;
+            margin: 1.25rem 0;
+        }
+
+            .highlight-box p {
+                color: rgba(255,255,255,0.75);
+                margin: 0;
+                font-size: 0.9rem;
+                line-height: 1.6;
+            }
+
+            .highlight-box strong {
+                color: #E8C84A;
+            }
+
+        .pact-letters {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin: 1.25rem 0;
+        }
+
+        .pact-letter {
+            background: rgba(51,51,204,0.15);
+            border: 0.5px solid rgba(51,51,204,0.3);
+            border-radius: 0.75rem;
+            padding: 1rem;
+        }
+
+            .pact-letter .letter {
+                font-family: 'Playfair Display', serif;
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: #E8C84A;
+                margin-bottom: 0.25rem;
+            }
+
+            .pact-letter .word {
+                font-size: 0.82rem;
+                font-weight: 600;
+                color: white;
+                margin-bottom: 0.25rem;
+            }
+
+            .pact-letter .desc {
+                font-size: 0.75rem;
+                color: rgba(255,255,255,0.45);
+                line-height: 1.4;
+            }
+
+        .tips {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin: 1.25rem 0;
+        }
+
+        .tip {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            background: rgba(255,255,255,0.04);
+            border: 0.5px solid rgba(255,255,255,0.08);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+        }
+
+        .tip-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(99,153,34,0.2);
+            border: 0.5px solid rgba(99,153,34,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+            .tip-icon svg {
+                width: 14px;
+                height: 14px;
+            }
+
+        .tip p {
+            margin: 0;
+            font-size: 0.88rem;
+            color: rgba(255,255,255,0.65);
+            line-height: 1.55;
+        }
+
+        .tip strong {
+            color: white;
+        }
+
+        .partner-roles {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.25rem 0;
+        }
+
+        .role-card {
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+        }
+
+            .role-card.can {
+                background: rgba(99,153,34,0.1);
+                border: 0.5px solid rgba(99,153,34,0.25);
+            }
+
+            .role-card.cannot {
+                background: rgba(255,80,80,0.08);
+                border: 0.5px solid rgba(255,80,80,0.2);
+            }
+
+            .role-card h4 {
+                font-size: 0.82rem;
+                font-weight: 600;
+                margin-bottom: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+            }
+
+            .role-card.can h4 {
+                color: #90cc50;
+            }
+
+            .role-card.cannot h4 {
+                color: #ff9090;
+            }
+
+            .role-card ul {
+                list-style: none;
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+                .role-card ul li {
+                    font-size: 0.82rem;
+                    color: rgba(255,255,255,0.6);
+                    line-height: 1.4;
+                    padding-left: 1rem;
+                    position: relative;
+                }
+
+                    .role-card ul li::before {
+                        content: '·';
+                        position: absolute;
+                        left: 0;
+                        color: rgba(255,255,255,0.3);
+                    }
+
+        .vis-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 1.25rem 0;
+        }
+
+        .vis-card {
+            background: rgba(255,255,255,0.04);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 1.1rem 1rem;
+        }
+
+        .vis-card .vis-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .vis-card .vis-desc {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.45);
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .vis-card.private  { border-color: rgba(255,255,255,0.15); }
+        .vis-card.partners { border-color: rgba(51,51,204,0.35); background: rgba(51,51,204,0.07); }
+        .vis-card.public   { border-color: rgba(52,211,153,0.3);  background: rgba(52,211,153,0.05); }
+
+        .divider {
+            border: none;
+            border-top: 0.5px solid rgba(255,255,255,0.08);
+            margin: 3rem 0;
+        }
+
+        .cta-strip {
+            background: rgba(51,51,204,0.15);
+            border: 0.5px solid rgba(51,51,204,0.3);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+            .cta-strip h3 {
+                font-family: 'Playfair Display', serif;
+                font-size: 1.3rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .cta-strip p {
+                color: rgba(255,255,255,0.6);
+                font-size: 0.9rem;
+                margin-bottom: 1.25rem;
+            }
+
+        .btn-gold {
+            background: #E8C84A;
+            color: #1a1a2e;
+            padding: 0.7rem 2rem;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+            .btn-gold:hover {
+                background: #d4b43a;
+            }
+
+        footer {
+            border-top: 0.5px solid rgba(255,255,255,0.08);
+            padding: 1.5rem 0;
+        }
+
+            footer .inner {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            footer .tagline {
+                font-size: 0.78rem;
+                color: rgba(255,255,255,0.3);
+                font-style: italic;
+            }
+
+            footer a {
+                font-size: 0.78rem;
+                color: rgba(255,255,255,0.3);
+            }
+
+                footer a:hover {
+                    color: rgba(255,255,255,0.6);
+                }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <nav>
+            <div class="inner">
+                <a href="/" class="logo">Recuperatus PACT</a>
+                <div class="nav-links">
+                    <a href="/">Home</a>
+                    <a href="https://recuperatuspact.canny.io" target="_blank">Suggest a feature</a>
+                    <a href="/login">Sign in</a>
+                    <a href="/register" class="btn-primary">Get started free</a>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <div class="container">
+        <div class="page-hero">
+            <h1>How Recuperatus PACT works</h1>
+            <p>Everything you need to know to get started — and get the most out of your habits.</p>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">1</div>
+                <h2>What is a PACT?</h2>
+            </div>
+            <p>
+                A PACT is a commitment to a specific healthy habit — not a vague goal, but a concrete,
+                repeatable action you can check off every day. The word PACT stands for:
+            </p>
+            <div class="pact-letters">
+                <div class="pact-letter">
+                    <div class="letter">P</div>
+                    <div class="word">Purposeful</div>
+                    <div class="desc">Tied to something that genuinely matters to you</div>
+                </div>
+                <div class="pact-letter">
+                    <div class="letter">A</div>
+                    <div class="word">Actionable</div>
+                    <div class="desc">Something you can actually do, not just aspire to</div>
+                </div>
+                <div class="pact-letter">
+                    <div class="letter">C</div>
+                    <div class="word">Continuous</div>
+                    <div class="desc">A recurring habit, not a one-off task</div>
+                </div>
+                <div class="pact-letter">
+                    <div class="letter">T</div>
+                    <div class="word">Trackable</div>
+                    <div class="desc">You know clearly whether you did it or not</div>
+                </div>
+            </div>
+            <div class="highlight-box" style="margin-top:1.25rem;">
+                <p>
+                    <strong>Credit where it's due:</strong> The PACT framework was developed by 
+                    <strong>Anne-Laure Le Cunff</strong>, founder of Ness Labs and author of 
+                    <em>Tiny Experiments</em>. We built Recuperatus PACT around her methodology 
+                    because we believe it's the most practical and psychologically sound approach 
+                    to building sustainable habits. We highly recommend 
+                    <a href="https://nesslabs.com" target="_blank" 
+                       style="color:#E8C84A;">her work at Ness Labs</a> and 
+                    <a href="https://www.amazon.com/s?k=tiny+experiments+anne-laure+le+cunff" 
+                       target="_blank" style="color:#E8C84A;">the book</a>.
+                </p>
+            </div>
+            <div class="highlight-box">
+                <p>
+                    <strong>Example:</strong> Instead of "I want to eat better" (a goal),
+                    a PACT might be "Refined sugar free days — 4 times per week."
+                    Clear, repeatable, and easy to check off.
+                </p>
+            </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">2</div>
+                <h2>The Recuperatus framework</h2>
+            </div>
+            <p>
+                Each PACT is anchored to one of the eleven pillars of the Recuperatus framework —
+                a research-backed set of lifestyle factors that support both recovery and proactive health.
+                You don't need to work through them in order. Start with whatever feels most relevant to you right now.
+            </p>
+            <p>
+                Click any letter below to learn more about that pillar on the Recuperatus website.
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:1rem;">
+                <a href="https://recuperatus.com/R" target="_blank" style="background:rgba(51,51,204,0.2); border:0.5px solid rgba(51,51,204,0.4); border-radius:0.5rem; padding:0.5rem 0.75rem; text-align:center; min-width:52px; transition:all 0.2s; display:inline-block;">
+                    <div style="font-size:1.1rem; font-weight:700; color:#E8C84A;">R</div>
+                    <div style="font-size:0.6rem; color:rgba(255,255,255,0.4); margin-top:2px;">Diet</div>
+                </a>
+                <a href="https://recuperatus.com/E" target="_blank" style="background:rgba(51,51,204,0.2); border:0.5px solid rgba(51,51,204,0.4); border-radius:0.5rem; padding:0.5rem 0.75rem; text-align:center; min-width:52px; transition:all 0.2s; display:inline-block;">
+                    <div style="font-size:1.1rem; font-weight:700; color:#E8C84A;">E</div>
+                    <div style="font-size:0.6rem; color:rgba(255,255,255,0.4); margin-top:2px;">Social</div>
+                </a>
+                <a href="https://recuperatus.com/C" target="_blank" style="background:rgba(51,51,204,0.2); border:0.5px solid rgba(51,51,204,0.4); border-radius:0.5rem; padding:0.5rem 0.75rem; text-align:center; min-width:52px; transition:all 0.2s; display:inline-block;">
+                    <div style="font-size:1.1rem; font-weight:700; color:#E8C84A;">C</div>
+                    <div style="font-size:0.6rem; color:rgba(255,255,255,0.4); margin-top:2px;">Control</div>
+                </a>
+                <a href="https://recuperatus.com/U" target="_blank" style="background:rgba(51,51,204,0.2); border:0.5px solid rgba(51,51,204,0.4); border-radius:0.5rem; padding:0.5rem 0.75rem; text-align:center; min-width:52px; transition:all 0.2s; display:inline-block;">
+                    <div style="font-size:1.1rem; font-weight:700; color:#E8C84A;">U</div>
+                    <div style="font-size:0.6rem; color:rgba(255,255,255,0.4); margin-top:2px;">Intuition</div>
+                </a>
+                <a href="https://recuperatus.com/P" target="_blank" style="background:rgba(51,51,204,0.2); border:0.5px solid rgba(51,51,204,0.4); border-radius:0.5rem; padding:0.5rem 0.75rem; text-align:center; min-width:52px; transition:all 0.2s; display:inline-block;">
+                    <div style="font-size:1.1rem; font-weight:700; color:#E8C84A;">P</div>
+                    <div style="font-size:0.6rem; color:rgba(255,255,255,0.4); margin-top:2px;">Positivity</div>
+                </a>
+                <a href="https://recuperatus.com/EE" target="_blank" style="background:rgba(51,51,204,0.2); border:0.5px solid rgba(51,51,204,0.4); border-radius:0.5rem; padding:0.5rem 0.75rem; text-align:center; min-width:52px; transition:all 0.2s; display:inline-block;">
+                    <div style="font-size:1.1rem; font-weight:700; color:#E8C84A;">E</div>
+                    <div style="font-size:0.6rem; color:rgba(255,255,255,0.4); margin-top:2px;">Exercise</div>
+                </a>
+                <a href="https://recuperatus.com/RR" target="_blank" style="background:rgba(51,51,204,0.2); border:0.5px solid rgba(51,51,204,0.4); border-radius:0.5rem; padding:0.5rem 0.75rem; text-align:center; min-width:52px; transition:all 0.2s; display:inline-block;">
+                    <div style="font-size:1.1rem; font-weight:700; color:#E8C84A;">R</div>
+                    <div style="font-size:0.6rem; color:rgba(255,255,255,0.4); margin-top:2px;">Release</div>
+                </a>
+                <a href="https://recuperatus.com/A" target="_blank" style="background:rgba(51,51,204,0.2); border:0.5px solid rgba(51,51,204,0.4); border-radius:0.5rem; padding:0.5rem 0.75rem; text-align:center; min-width:52px; transition:all 0.2s; display:inline-block;">
+                    <div style="font-size:1.1rem; font-weight:700; color:#E8C84A;">A</div>
+                    <div style="font-size:0.6rem; color:rgba(255,255,255,0.4); margin-top:2px;">Purpose</div>
+                </a>
+                <a href="https://recuperatus.com/T" target="_blank" style="background:rgba(51,51,204,0.2); border:0.5px solid rgba(51,51,204,0.4); border-radius:0.5rem; padding:0.5rem 0.75rem; text-align:center; min-width:52px; transition:all 0.2s; display:inline-block;">
+                    <div style="font-size:1.1rem; font-weight:700; color:#E8C84A;">T</div>
+                    <div style="font-size:0.6rem; color:rgba(255,255,255,0.4); margin-top:2px;">Action</div>
+                </a>
+                <a href="https://recuperatus.com/UU" target="_blank" style="background:rgba(51,51,204,0.2); border:0.5px solid rgba(51,51,204,0.4); border-radius:0.5rem; padding:0.5rem 0.75rem; text-align:center; min-width:52px; transition:all 0.2s; display:inline-block;">
+                    <div style="font-size:1.1rem; font-weight:700; color:#E8C84A;">U</div>
+                    <div style="font-size:0.6rem; color:rgba(255,255,255,0.4); margin-top:2px;">Herbs</div>
+                </a>
+                <a href="https://recuperatus.com/S" target="_blank" style="background:rgba(51,51,204,0.2); border:0.5px solid rgba(51,51,204,0.4); border-radius:0.5rem; padding:0.5rem 0.75rem; text-align:center; min-width:52px; transition:all 0.2s; display:inline-block;">
+                    <div style="font-size:1.1rem; font-weight:700; color:#E8C84A;">S</div>
+                    <div style="font-size:0.6rem; color:rgba(255,255,255,0.4); margin-top:2px;">Spirit</div>
+                </a>
+            </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">3</div>
+                <h2>Creating your first PACT</h2>
+            </div>
+            <p>
+                The most common mistake with new habits is starting too big.
+                A PACT you actually do beats an ambitious one you abandon after a week.
+            </p>
+            <div class="tips">
+                <div class="tip">
+                    <div class="tip-icon">
+                        <svg viewBox="0 0 14 14" fill="none">
+                            <path d="M2.5 7L6 10.5L11.5 3.5" stroke="#90cc50" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <p><strong>Start with one PACT.</strong> It's tempting to create five at once. Resist. One PACT done consistently is worth more than five done sporadically.</p>
+                </div>
+                <div class="tip">
+                    <div class="tip-icon">
+                        <svg viewBox="0 0 14 14" fill="none">
+                            <path d="M2.5 7L6 10.5L11.5 3.5" stroke="#90cc50" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <p><strong>Be specific.</strong> "Exercise more" is a goal. "30 minute walk — 5 times per week" is a PACT. The more specific, the easier it is to check off honestly.</p>
+                </div>
+                <div class="tip">
+                    <div class="tip-icon">
+                        <svg viewBox="0 0 14 14" fill="none">
+                            <path d="M2.5 7L6 10.5L11.5 3.5" stroke="#90cc50" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <p><strong>Set a realistic frequency.</strong> If you're new to daily habits, start with 3-4 times per week rather than every day. You can always increase it later.</p>
+                </div>
+                <div class="tip">
+                    <div class="tip-icon">
+                        <svg viewBox="0 0 14 14" fill="none">
+                            <path d="M2.5 7L6 10.5L11.5 3.5" stroke="#90cc50" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <p><strong>Check in on the day.</strong> The daily check-in is itself a habit. You can log retrospectively up to 7 days back, but the real value comes from the daily discipline of logging in real time.</p>
+                </div>
+            </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">4</div>
+                <h2>Accountability partners</h2>
+            </div>
+            <p>
+                An accountability partner is someone who can see your progress on a specific PACT.
+                Research consistently shows that sharing a commitment with another person
+                significantly increases the likelihood of following through.
+            </p>
+            <p>
+                You choose which PACTs to share and with whom. Your partner receives an email
+                invitation — they don't need a Recuperatus PACT account to be invited,
+                they'll be guided to create one free. To invite a partner, set the PACT's
+                visibility to <strong>Partners</strong> or <strong>Public</strong> — private
+                PACTs can't be shared.
+            </p>
+            <div class="partner-roles">
+                <div class="role-card can">
+                    <h4>Partners can</h4>
+                    <ul>
+                        <li>See your PACT and its description</li>
+                        <li>See your daily check-in history</li>
+                        <li>See your current streak</li>
+                        <li>See your weekly progress strip</li>
+                    </ul>
+                </div>
+                <div class="role-card cannot">
+                    <h4>Partners cannot</h4>
+                    <ul>
+                        <li>Check in on your behalf</li>
+                        <li>Edit or delete your PACT</li>
+                        <li>See your other PACTs</li>
+                        <li>See your personal details</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="highlight-box">
+                <p>
+                    <strong>Tip:</strong> Choose a partner who will genuinely notice if you go quiet. The best accountability partners aren't 
+                    necessarily close friends — sometimes a colleague or acquaintance creates just the right amount of positive pressure, 
+                    or someone on a similar journey.
+                </p>
+            </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">5</div>
+                <h2>Visibility and sharing</h2>
+            </div>
+            <p>
+                Every PACT has a visibility setting that controls who can see it. You can change
+                this at any time from the PACT's manage page.
+            </p>
+            <div class="vis-cards">
+                <div class="vis-card private">
+                    <div class="vis-label">🔒 Private</div>
+                    <p class="vis-desc">Only you can see this PACT. No sharing, no partners — just your own record.</p>
+                </div>
+                <div class="vis-card partners">
+                    <div class="vis-label">👥 Partners</div>
+                    <p class="vis-desc">Visible to accountability partners you've specifically invited. No one else can access it.</p>
+                </div>
+                <div class="vis-card public">
+                    <div class="vis-label">🌐 Public</div>
+                    <p class="vis-desc">Anyone with the link can view your progress — no login required. Great for sharing on social media or with people outside the app.</p>
+                </div>
+            </div>
+            <p>
+                Public PACTs get a shareable link — something like
+                <span style="font-family:monospace; font-size:0.85rem; color:rgba(255,255,255,0.5);">app.recuperatus.com/p/your-pact-id</span>
+                — that you can drop into a message, a social post, or a WhatsApp group.
+                Whoever opens it sees your PACT title, your progress stats, and your streak,
+                without needing to log in or create an account.
+            </p>
+            <div class="highlight-box">
+                <p>
+                    <strong>Why this matters:</strong> making a commitment public is one of the
+                    most effective psychological tools for follow-through. When others can see
+                    your progress — even passively — the cost of quietly giving up goes up.
+                    If someone sees your shared PACT and wants to start their own, they can —
+                    it's free to get started.
+                </p>
+            </div>
+            <p>
+                If you change a public PACT back to private, the shared link stops working
+                immediately. Anyone who opens it will see a message that the PACT is no longer
+                available — your data stays yours.
+            </p>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="cta-strip">
+            <h3>Ready to make your first PACT?</h3>
+            <p>It takes less than two minutes to get started.</p>
+            <a href="/register" class="btn-gold">Create your free account</a>
+        </div>
+
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="inner">
+                <span class="logo">Recuperatus PACT</span>
+                <span class="tagline">Don't wait for a diagnosis to start living well.</span>
+                <a href="https://recuperatus.com" target="_blank">recuperatus.com</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

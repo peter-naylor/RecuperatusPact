@@ -1,0 +1,246 @@
+﻿@page "/accept-invite"
+@model RecuperatusPact.Pages.AcceptInviteModel
+@{
+    ViewData["Title"] = "Accept Invite";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accept Invite — Recuperatus PACT</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .logo {
+            color: #E8C84A;
+            font-weight: 500;
+            font-size: 1rem;
+            text-align: center;
+            display: block;
+            margin-bottom: 2rem;
+        }
+
+        .invite-context {
+            background: rgba(232,200,74,0.08);
+            border: 0.5px solid rgba(232,200,74,0.25);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+            .invite-context p {
+                font-size: 0.85rem;
+                color: rgba(255,255,255,0.6);
+                margin-bottom: 0.5rem;
+            }
+
+            .invite-context strong {
+                font-size: 1rem;
+                color: white;
+            }
+
+            .invite-context .pact-name {
+                font-size: 0.9rem;
+                color: #E8C84A;
+                margin-top: 0.25rem;
+            }
+
+        .form-card {
+            background: rgba(255,255,255,0.05);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+            .form-card h1 {
+                font-size: 1.2rem;
+                font-weight: 500;
+                margin-bottom: 0.25rem;
+            }
+
+            .form-card p {
+                font-size: 0.82rem;
+                color: rgba(255,255,255,0.5);
+            }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+            .field label {
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: rgba(255,255,255,0.45);
+            }
+
+            .field input {
+                background: rgba(255,255,255,0.07);
+                border: 1px solid rgba(255,255,255,0.12);
+                border-radius: 0.5rem;
+                color: white;
+                padding: 0.6rem 0.85rem;
+                font-size: 0.95rem;
+                font-family: 'Segoe UI', sans-serif;
+                outline: none;
+                width: 100%;
+            }
+
+                .field input:focus {
+                    border-color: #3333CC;
+                }
+
+                .field input[readonly] {
+                    opacity: 0.6;
+                    cursor: default;
+                }
+
+        .btn {
+            width: 100%;
+            background: #3333CC;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+            .btn:hover {
+                background: #2222AA;
+            }
+
+        .error {
+            background: rgba(255,80,80,0.12);
+            border: 0.5px solid rgba(255,80,80,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            color: #ff9090;
+        }
+
+        .tagline {
+            text-align: center;
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.3);
+            font-style: italic;
+            margin-top: 1.5rem;
+        }
+
+        .signin-link {
+            text-align: center;
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: 1rem;
+        }
+
+            .signin-link a {
+                color: #E8C84A;
+                text-decoration: none;
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <span class="logo">Recuperatus PACT</span>
+
+        @if (!string.IsNullOrEmpty(Model.InviterName))
+        {
+            <div class="invite-context">
+                <p><strong>@Model.InviterName</strong> has invited you to be their accountability partner</p>
+                @if (!string.IsNullOrEmpty(Model.PactTitle))
+                {
+                    <p class="pact-name">@Model.PactTitle</p>
+                }
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="error" style="margin-bottom:1rem;">@Model.ErrorMessage</div>
+        }
+
+        @if (string.IsNullOrEmpty(Model.ErrorMessage) ||
+                Model.ErrorMessage?.Contains("fill in") == true ||
+                Model.ErrorMessage?.Contains("sign up") == true)
+        {
+            <form method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="InviteToken" value="@Model.Token" />
+                <div class="form-card">
+                    <div>
+                        <h1>Create your free account</h1>
+                        <p>Join @(Model.InviterName ?? "your partner") and start building great habits together.</p>
+                    </div>
+
+                    <div class="field">
+                        <label>Your name</label>
+                        <input type="text"
+                               name="DisplayName"
+                               value="@Model.DisplayName"
+                               placeholder="How you'll appear to others"
+                               required />
+                    </div>
+
+                    <div class="field">
+                        <label>Email address</label>
+                        <input type="email"
+                               name="Email"
+                               value="@(Model.InviteeEmail ?? Model.Email)"
+                               placeholder="you@example.com"
+                               @(Model.InviteeEmail != null ? "readonly" : "")
+                               required />
+                    </div>
+
+                    <div class="field">
+                        <label>Password</label>
+                        <input type="password"
+                               name="Password"
+                               placeholder="At least 8 characters"
+                               required />
+                    </div>
+
+                    <button type="submit" class="btn">
+                        Create account &amp; accept invite
+                    </button>
+                </div>
+            </form>
+
+            <p class="signin-link">
+                Already have an account? <a href="/login">Sign in instead</a>
+            </p>
+        }
+
+        <p class="tagline">Don't wait for a diagnosis to start living well.</p>
+    </div>
+</body>
+</html>

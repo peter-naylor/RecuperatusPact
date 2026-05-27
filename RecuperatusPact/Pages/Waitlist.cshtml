@@ -1,0 +1,292 @@
+﻿@page "/waitlist"
+@model RecuperatusPact.Pages.WaitlistModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Join the Waitlist — Recuperatus PACT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .logo {
+            color: #E8C84A;
+            font-weight: 600;
+            font-size: 1rem;
+            text-align: center;
+            display: block;
+            margin-bottom: 2rem;
+            text-decoration: none;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 2rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(232,200,74,0.12);
+            border: 0.5px solid rgba(232,200,74,0.3);
+            border-radius: 2rem;
+            padding: 0.3rem 1rem;
+            font-size: 0.75rem;
+            color: #E8C84A;
+            margin-bottom: 1.25rem;
+            letter-spacing: 0.06em;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            line-height: 1.2;
+        }
+
+        .intro {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.65;
+            margin-bottom: 1.75rem;
+        }
+
+            .intro strong {
+                color: white;
+            }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.45);
+        }
+
+        .optional {
+            font-size: 0.65rem;
+            color: rgba(255,255,255,0.25);
+            text-transform: none;
+            letter-spacing: 0;
+            margin-left: 0.5rem;
+        }
+
+        input, textarea {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 0.5rem;
+            color: white;
+            padding: 0.6rem 0.85rem;
+            font-size: 0.9rem;
+            font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+            outline: none;
+            width: 100%;
+            resize: vertical;
+        }
+
+            input:focus, textarea:focus {
+                border-color: #3333CC;
+            }
+
+        textarea {
+            min-height: 80px;
+        }
+
+        .hint {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.3);
+            line-height: 1.5;
+        }
+
+        .btn {
+            width: 100%;
+            background: #3333CC;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+            margin-top: 0.5rem;
+        }
+
+            .btn:hover {
+                background: #2222AA;
+            }
+
+        .error {
+            background: rgba(255,80,80,0.12);
+            border: 0.5px solid rgba(255,80,80,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            color: #ff9090;
+            margin-bottom: 1.25rem;
+        }
+
+        .success-card {
+            text-align: center;
+            padding: 1rem 0;
+        }
+
+        .success-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .success-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .success-card p {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.65;
+            margin-bottom: 1rem;
+        }
+
+        .success-card a {
+            color: #E8C84A;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        .tagline {
+            text-align: center;
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.25);
+            font-style: italic;
+            margin-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="logo">Recuperatus PACT</a>
+
+        <div class="card">
+            @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+            {
+                <div class="success-card">
+                    <div class="success-icon">🎉</div>
+                    <h2>You're on the list!</h2>
+                    <p>
+                        Thank you for your interest in Recuperatus PACT.
+                        We'll be in touch as soon as a spot opens up —
+                        and your answers will help shape the features we build next.
+                    </p>
+                    <p>
+                        In the meantime, follow the Recuperatus journey on
+                        <a href="https://recuperatus.com" target="_blank">recuperatus.com</a>.
+                    </p>
+                    <p style="margin-top:1rem;">
+                        <a href="/">← Back to home</a>
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="badge">BETA WAITLIST</div>
+                <h1>We've reached our beta limit — but we'd love to hear from you.</h1>
+                <p class="intro">
+                    Recuperatus PACT is currently in closed beta with a limited number of users
+                    while we gather feedback and fine-tune the experience.
+                    <strong>We expect to open fully very soon.</strong>
+                </p>
+                <p class="intro" style="margin-top:0.75rem;">
+                    In the meantime, join the waitlist and
+                    <strong>help us build the right features</strong> — your answers below go
+                    directly into our product backlog. The more you share, the more influence
+                    you have over what gets built next.
+                </p>
+
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <div class="error">@Model.ErrorMessage</div>
+                }
+
+                <form method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="field">
+                        <label>Your name</label>
+                        <input type="text"
+                               name="Name"
+                               value="@Model.Name"
+                               placeholder="First name is fine"
+                               required />
+                    </div>
+
+                    <div class="field">
+                        <label>Email address</label>
+                        <input type="email"
+                               name="Email"
+                               value="@Model.Email"
+                               placeholder="we'll only use this to invite you"
+                               required />
+                    </div>
+
+                    <div class="field">
+                        <label>
+                            Why do you want to join?
+                            <span class="optional">optional</span>
+                        </label>
+                        <textarea name="Reason"
+                              placeholder="What drew you to Recuperatus PACT?">@Model.Reason</textarea>
+                        <span class="hint">Your answer helps us understand what matters most to people.</span>
+                    </div>
+
+                    <div class="field">
+                        <label>
+                            Tell us about your health journey
+                            <span class="optional">optional</span>
+                        </label>
+                        <textarea name="HealthJourney"
+                              placeholder="Are you focused on prevention, recovery, or something else? What habits are you working on?">@Model.HealthJourney</textarea>
+                        <span class="hint">This goes directly into our product backlog — the more you share, the more it shapes what we build.</span>
+                    </div>
+
+                    <button type="submit" class="btn">Join the waitlist</button>
+                </form>
+            }
+        </div>
+
+        <p class="tagline">Don't wait for a diagnosis to start living well.</p>
+    </div>
+</body>
+</html>

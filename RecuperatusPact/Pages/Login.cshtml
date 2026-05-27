@@ -1,0 +1,156 @@
+﻿@page
+@model RecuperatusPact.Pages.LoginModel
+@{
+    ViewData["Title"] = "Sign In";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — Recuperatus PACT</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #1a1a2e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+            color: #E8C84A;
+        }
+
+        p.subtitle {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 2rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.5);
+        }
+
+        input {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 0.5rem;
+            color: white;
+            padding: 0.6rem 0.85rem;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+            input:focus {
+                border-color: #3333CC;
+            }
+
+        button {
+            width: 100%;
+            background: #3333CC;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+
+            button:hover {
+                background: #2222AA;
+            }
+
+        .error {
+            background: rgba(255,80,80,0.15);
+            border: 1px solid rgba(255,80,80,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            color: #ff9090;
+            margin-bottom: 1.25rem;
+        }
+
+        .success {
+            background: rgba(80,200,120,0.15);
+            border: 1px solid rgba(80,200,120,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            color: #90ffb0;
+            margin-bottom: 1.25rem;
+        }
+
+        .footer-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.4);
+        }
+
+            .footer-link a {
+                color: #E8C84A;
+                text-decoration: none;
+            }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Welcome Back</h1>
+        <p class="subtitle">Sign in to your PACT dashboard.</p>
+
+        @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+        {
+            <div class="success">@Model.SuccessMessage</div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="error">@Model.ErrorMessage</div>
+        }
+
+        <form method="post">
+            <div class="field">
+                <label>Email</label>
+                <input type="email" name="Email" placeholder="you@example.com" required />
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" name="Password" placeholder="Your password" required />
+            </div>
+            <button type="submit">Sign In</button>
+        </form>
+
+        <div class="footer-link">
+            No account yet? <a href="/register">Create one free</a>
+        </div>
+    </div>
+</body>
+</html>

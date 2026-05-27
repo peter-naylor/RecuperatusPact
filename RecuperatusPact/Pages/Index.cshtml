@@ -1,0 +1,475 @@
+﻿@page
+@model RecuperatusPact.Pages.IndexModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recuperatus PACT — Your health journey deserves structure, support, and someone in your corner.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Nav */
+        nav {
+            padding: 1.5rem 0;
+        }
+
+            nav .inner {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+        .logo {
+            color: #E8C84A;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 0.02em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+            .nav-links a {
+                color: rgba(255,255,255,0.5);
+                font-size: 0.875rem;
+            }
+
+                .nav-links a:hover {
+                    color: white;
+                }
+
+        .btn-primary {
+            background: #3333CC;
+            color: white;
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            transition: background 0.2s;
+        }
+
+            .btn-primary:hover {
+                background: #2222AA;
+            }
+
+        .btn-gold {
+            background: #E8C84A;
+            color: #1a1a2e;
+            padding: 0.8rem 2.5rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.2s;
+            display: inline-block;
+        }
+
+            .btn-gold:hover {
+                background: #d4b43a;
+            }
+
+        .btn-outline {
+            background: transparent;
+            color: rgba(255,255,255,0.6);
+            padding: 0.8rem 2rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            border: 0.5px solid rgba(255,255,255,0.2);
+            transition: all 0.2s;
+            display: inline-block;
+        }
+
+            .btn-outline:hover {
+                color: white;
+                border-color: rgba(255,255,255,0.4);
+            }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 3.5rem 0 4rem;
+        }
+
+        .pact-badge {
+            display: inline-block;
+            background: rgba(232,200,74,0.12);
+            border: 0.5px solid rgba(232,200,74,0.3);
+            border-radius: 2rem;
+            padding: 0.35rem 1.1rem;
+            font-size: 0.78rem;
+            color: #E8C84A;
+            margin-bottom: 1.75rem;
+            letter-spacing: 0.06em;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.25rem;
+            color: white;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.7;
+            max-width: 500px;
+            margin: 0 auto 2rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Framework strip */
+        .framework {
+            background: rgba(255,255,255,0.03);
+            border-top: 0.5px solid rgba(255,255,255,0.08);
+            border-bottom: 0.5px solid rgba(255,255,255,0.08);
+            padding: 2.5rem 0;
+        }
+
+        .framework-label {
+            text-align: center;
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 1.5rem;
+        }
+
+        .letters {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .letter-tile {
+            background: rgba(51,51,204,0.2);
+            border: 0.5px solid rgba(51,51,204,0.4);
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            text-align: center;
+            min-width: 52px;
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+            .letter-tile:hover {
+                background: rgba(51,51,204,0.4);
+                border-color: rgba(232,200,74,0.5);
+                transform: translateY(-2px);
+            }
+
+            .letter-tile .l {
+                font-size: 1.1rem;
+                font-weight: 700;
+                color: #E8C84A;
+            }
+
+            .letter-tile .s {
+                font-size: 0.6rem;
+                color: rgba(255,255,255,0.4);
+                margin-top: 2px;
+            }
+
+        /* How it works */
+        .how {
+            padding: 4rem 0;
+        }
+
+        .section-label {
+            text-align: center;
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 2rem;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .step {
+            background: rgba(255,255,255,0.04);
+            border: 0.5px solid rgba(255,255,255,0.08);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+        }
+
+        .step-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #3333CC;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+        }
+
+        .step h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .step p {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+            line-height: 1.55;
+        }
+
+        /* Beta banner */
+        .beta-bar {
+            background: linear-gradient(135deg, rgba(51,51,204,0.25), rgba(232,200,74,0.08));
+            border-bottom: 0.5px solid rgba(51,51,204,0.4);
+            padding: 0.75rem 0;
+            text-align: center;
+        }
+        .beta-bar-inner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .beta-pill {
+            background: #3333CC;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.65rem;
+            border-radius: 99px;
+        }
+        .beta-bar p {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.75);
+        }
+        .beta-bar a.beta-cta {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #E8C84A;
+            border-bottom: 1px solid rgba(232,200,74,0.4);
+            padding-bottom: 1px;
+        }
+        .beta-bar a.beta-cta:hover {
+            color: white;
+            border-color: rgba(255,255,255,0.4);
+        }
+
+        /* CTA */
+        .cta {
+            background: rgba(51,51,204,0.15);
+            border-top: 0.5px solid rgba(51,51,204,0.3);
+            padding: 4rem 0;
+            text-align: center;
+        }
+
+            .cta h2 {
+                font-family: 'Playfair Display', serif;
+                font-size: 1.8rem;
+                font-weight: 700;
+                margin-bottom: 1rem;
+            }
+
+            .cta p {
+                color: rgba(255,255,255,0.6);
+                margin-bottom: 1.75rem;
+                line-height: 1.6;
+                max-width: 420px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .cta .no-card {
+                margin-top: 0.75rem;
+                font-size: 0.78rem;
+                color: rgba(255,255,255,0.3);
+            }
+
+        /* Footer */
+        footer {
+            border-top: 0.5px solid rgba(255,255,255,0.08);
+            padding: 1.5rem 0;
+        }
+
+            footer .inner {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            footer .tagline {
+                font-size: 0.78rem;
+                color: rgba(255,255,255,0.3);
+                font-style: italic;
+            }
+
+            footer a {
+                font-size: 0.78rem;
+                color: rgba(255,255,255,0.3);
+            }
+
+                footer a:hover {
+                    color: rgba(255,255,255,0.6);
+                }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <nav>
+            <div class="inner">
+                <span class="logo">Recuperatus PACT</span>
+                <div class="nav-links">
+                    <a href="/how-it-works">How it works</a>
+                    <a href="/login">Sign in</a>
+                    <a href="/register" class="btn-primary">Get started free</a>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <div class="beta-bar">
+        <div class="container">
+            <div class="beta-bar-inner">
+                <span class="beta-pill">Beta</span>
+                <p>We're inviting our first 100 users — join early and help shape the product.</p>
+                <a href="/register" class="beta-cta">Claim your spot →</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="hero">
+            <div class="pact-badge">
+                Now open · Free to start · No credit card required
+            </div>
+            <h1>Your health journey deserves structure, support, and someone in your corner.</h1>
+            <p>
+                Whether you're managing a health condition or building better habits,
+                Recuperatus PACT gives you the framework to stay consistent —
+                with an accountability partner by your side.
+            </p>
+            <div class="hero-buttons">
+                <a href="/register" class="btn-gold">
+                    Join the beta
+                </a>
+                <a href="/how-it-works" class="btn-outline">See how it works</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="framework">
+        <div class="container">
+            <p class="framework-label">Built around the Recuperatus framework</p>
+            <div class="letters">
+                <a href="https://recuperatus.com/R" target="_blank" class="letter-tile"><div class="l">R</div><div class="s">Diet</div></a>
+                <a href="https://recuperatus.com/E" target="_blank" class="letter-tile"><div class="l">E</div><div class="s">Social</div></a>
+                <a href="https://recuperatus.com/C" target="_blank" class="letter-tile"><div class="l">C</div><div class="s">Control</div></a>
+                <a href="https://recuperatus.com/U" target="_blank" class="letter-tile"><div class="l">U</div><div class="s">Intuition</div></a>
+                <a href="https://recuperatus.com/P" target="_blank" class="letter-tile"><div class="l">P</div><div class="s">Positivity</div></a>
+                <a href="https://recuperatus.com/EE" target="_blank" class="letter-tile"><div class="l">E</div><div class="s">Exercise</div></a>
+                <a href="https://recuperatus.com/RR" target="_blank" class="letter-tile"><div class="l">R</div><div class="s">Release</div></a>
+                <a href="https://recuperatus.com/A" target="_blank" class="letter-tile"><div class="l">A</div><div class="s">Purpose</div></a>
+                <a href="https://recuperatus.com/T" target="_blank" class="letter-tile"><div class="l">T</div><div class="s">Action</div></a>
+                <a href="https://recuperatus.com/UU" target="_blank" class="letter-tile"><div class="l">U</div><div class="s">Herbs</div></a>
+                <a href="https://recuperatus.com/S" target="_blank" class="letter-tile"><div class="l">S</div><div class="s">Spirit</div></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="how" id="how-it-works">
+        <div class="container">
+            <p class="section-label">How it works</p>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <h3>Create a PACT</h3>
+                    <p>Choose a healthy habit tied to one of the Recuperatus pillars and set a frequency that works for you.</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <h3>Invite a partner</h3>
+                    <p>Share your PACT with someone who'll keep you honest — a friend, family member, or colleague.</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <h3>Check in daily</h3>
+                    <p>Log your progress every day. Watch your streak grow and your habits take root.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cta">
+        <div class="container">
+            <h2>Ready to start?</h2>
+            <p>
+                We're in beta and places are limited to 100 users.
+                Join now — it's free to start, and your feedback
+                will directly shape what gets built next.
+            </p>
+            <a href="/register" class="btn-gold">Join the beta</a>
+            <p class="no-card">Free to start · No credit card required · Cancel anytime</p>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="inner">
+                <span class="logo">Recuperatus PACT</span>
+                <span class="tagline">Don't wait for a diagnosis to start living well.</span>
+                <a href="https://recuperatus.com" target="_blank">recuperatus.com</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

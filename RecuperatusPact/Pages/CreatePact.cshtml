@@ -1,0 +1,802 @@
+@page "/create-pact"
+@model RecuperatusPact.Pages.CreatePactModel
+@{
+    ViewData["Title"] = "Create a PACT";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create a PACT — Recuperatus</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: white;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        .nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            align-items: center;
+        }
+
+            .nav a {
+                color: rgba(255,255,255,0.5);
+                font-size: 0.85rem;
+                text-decoration: none;
+            }
+
+                .nav a:hover {
+                    color: white;
+                }
+
+            .nav .logo {
+                color: #E8C84A;
+                font-weight: 500;
+                font-size: 1rem;
+                margin-right: auto;
+            }
+
+        h1 {
+            font-size: 1.4rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 1.25rem;
+        }
+
+        .form-card {
+            background: rgba(255,255,255,0.05);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            border-radius: 0.75rem;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+            .field label {
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: rgba(255,255,255,0.45);
+            }
+
+            .field input,
+            .field select {
+                background: rgba(255,255,255,0.07);
+                border: 1px solid rgba(255,255,255,0.12);
+                border-radius: 0.5rem;
+                color: white;
+                padding: 0.6rem 0.85rem;
+                font-size: 0.95rem;
+                font-family: 'Segoe UI', sans-serif;
+                outline: none;
+                width: 100%;
+            }
+
+                .field input:focus,
+                .field select:focus {
+                    border-color: #3333CC;
+                }
+
+                .field select option {
+                    background: #1a1a2e;
+                }
+
+            .field .hint {
+                font-size: 0.75rem;
+                color: rgba(255,255,255,0.3);
+            }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .row-3 {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+        }
+
+        .visibility-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .vis-option {
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 0.5rem;
+            padding: 0.6rem 0.75rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+            .vis-option.selected {
+                border-color: #3333CC;
+                background: rgba(51,51,204,0.2);
+            }
+
+            .vis-option p {
+                font-size: 0.85rem;
+                font-weight: 500;
+            }
+
+            .vis-option span {
+                font-size: 0.7rem;
+                color: rgba(255,255,255,0.4);
+            }
+
+        .divider {
+            border: none;
+            border-top: 0.5px solid rgba(255,255,255,0.08);
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .btn {
+            background: #3333CC;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.7rem 1.5rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+            .btn:hover {
+                background: #2222AA;
+            }
+
+        .btn-ghost {
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+            .btn-ghost:hover {
+                color: white;
+            }
+
+        .error {
+            background: rgba(255,80,80,0.12);
+            border: 0.5px solid rgba(255,80,80,0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            color: #ff9090;
+        }
+
+        .section-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.45);
+            margin-bottom: -0.5rem;
+        }
+
+        /* ---- Inspiration panel ---- */
+
+        .inspiration-toggle {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 0.5px solid rgba(255,255,255,0.12);
+            border-radius: 0.6rem;
+            color: rgba(255,255,255,0.5);
+            padding: 0.65rem 1rem;
+            font-size: 0.875rem;
+            cursor: pointer;
+            font-family: inherit;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: left;
+        }
+
+            .inspiration-toggle:hover {
+                border-color: rgba(255,255,255,0.25);
+                color: rgba(255,255,255,0.8);
+            }
+
+            .inspiration-toggle .toggle-icon {
+                font-size: 0.8rem;
+                transition: transform 0.2s;
+            }
+
+        .inspiration-panel {
+            display: none;
+            background: rgba(255,255,255,0.025);
+            border: 0.5px solid rgba(255,255,255,0.08);
+            border-radius: 0.75rem;
+            padding: 1.25rem 1.25rem 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .insp-intro {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .attr-group {
+            margin-bottom: 1rem;
+        }
+
+        .attr-group-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .attr-letter-badge {
+            background: rgba(232,200,74,0.12);
+            color: #E8C84A;
+            border-radius: 0.3rem;
+            padding: 0.1rem 0.45rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            min-width: 1.4rem;
+            text-align: center;
+        }
+
+        .attr-group-name {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .example-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.45rem;
+        }
+
+        .example-card {
+            background: rgba(255,255,255,0.05);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            border-radius: 0.5rem;
+            padding: 0.65rem 0.75rem;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+            text-align: left;
+        }
+
+            .example-card:hover {
+                border-color: #3333CC;
+                background: rgba(51,51,204,0.12);
+            }
+
+            .example-card .ex-title {
+                font-size: 0.82rem;
+                color: rgba(255,255,255,0.85);
+                line-height: 1.4;
+                margin-bottom: 0.25rem;
+                display: block;
+            }
+
+            .example-card .ex-freq {
+                font-size: 0.7rem;
+                color: rgba(255,255,255,0.3);
+            }
+
+        .insp-divider {
+            border: none;
+            border-top: 0.5px solid rgba(255,255,255,0.06);
+            margin: 0.75rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <span class="logo">Recuperatus PACT</span>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout">Sign out</a>
+        </div>
+
+        <h1>Create a new PACT</h1>
+        <p class="subtitle">Purposeful · Actionable · Continuous · Trackable</p>
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="error" style="margin-bottom:1rem;">@Model.ErrorMessage</div>
+        }
+
+        @if (Model.IsAtCap)
+        {
+            <div style="background:rgba(232,200,74,0.1); border:0.5px solid rgba(232,200,74,0.3); border-radius:0.75rem; padding:1.25rem 1.5rem; margin-bottom:1.25rem;">
+                <p style="color:#E8C84A; font-weight:500; margin-bottom:0.5rem;">
+                    You've hit the @Model.PlanDisplayName plan's PACT limit
+                    (@Model.CurrentActivePacts / @Model.MaxActivePacts active).
+                </p>
+                <p style="color:rgba(255,255,255,0.7); font-size:0.9rem; line-height:1.55; margin-bottom:1rem;">
+                    Make the PACT Promise to unlock unlimited PACTs free for the next 3 months —
+                    or archive an existing PACT to free up a slot.
+                </p>
+                <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                    <a href="/take-promise"
+                       style="background:#E8C84A; color:#1a1a2e; text-decoration:none; padding:0.6rem 1.25rem; border-radius:0.5rem; font-size:0.875rem; font-weight:500;">
+                        Make the PACT Promise →
+                    </a>
+                    <a href="/dashboard"
+                       style="background:rgba(255,255,255,0.08); color:white; text-decoration:none; padding:0.6rem 1.25rem; border-radius:0.5rem; font-size:0.875rem;">
+                        Back to dashboard
+                    </a>
+                </div>
+            </div>
+            <!-- Form intentionally not rendered when at the cap. -->
+        }
+        else
+        {
+        <!-- Need inspiration? -->
+        <button type="button" class="inspiration-toggle" onclick="toggleInspiration(this)">
+            <span>💡 Need inspiration? See PACT examples</span>
+            <span class="toggle-icon">›</span>
+        </button>
+
+        <div class="inspiration-panel" id="inspirationPanel">
+            <p class="insp-intro">
+                Click any example to pre-fill the form. You can edit it to make it your own.
+            </p>
+
+            <!-- R — Radically change diet -->
+            <div class="attr-group">
+                <div class="attr-group-header">
+                    <span class="attr-letter-badge">R</span>
+                    <span class="attr-group-name">Radically change diet</span>
+                </div>
+                <div class="example-cards">
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Radically', 'Eat only whole, unprocessed foods', 'week', 5)">
+                        <span class="ex-title">Eat only whole, unprocessed foods</span>
+                        <span class="ex-freq">5× per week</span>
+                    </button>
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Radically', 'Prepare a home-cooked meal with fresh ingredients', 'week', 5)">
+                        <span class="ex-title">Prepare a home-cooked meal with fresh ingredients</span>
+                        <span class="ex-freq">5× per week</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="insp-divider" />
+
+            <!-- E — Embrace social support -->
+            <div class="attr-group">
+                <div class="attr-group-header">
+                    <span class="attr-letter-badge">E</span>
+                    <span class="attr-group-name">Embrace social support</span>
+                </div>
+                <div class="example-cards">
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Embrace', 'Reach out to someone in my support network', 'week', 3)">
+                        <span class="ex-title">Reach out to someone in my support network</span>
+                        <span class="ex-freq">3× per week</span>
+                    </button>
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Embrace', 'Attend or participate in a support group', 'week', 1)">
+                        <span class="ex-title">Attend or participate in a support group</span>
+                        <span class="ex-freq">1× per week</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="insp-divider" />
+
+            <!-- C — Control your health -->
+            <div class="attr-group">
+                <div class="attr-group-header">
+                    <span class="attr-letter-badge">C</span>
+                    <span class="attr-group-name">Control your health</span>
+                </div>
+                <div class="example-cards">
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Control', 'Research and record one new health insight', 'week', 3)">
+                        <span class="ex-title">Research and record one new health insight</span>
+                        <span class="ex-freq">3× per week</span>
+                    </button>
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Control', 'Review and update my health journal', 'week', 5)">
+                        <span class="ex-title">Review and update my health journal</span>
+                        <span class="ex-freq">5× per week</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="insp-divider" />
+
+            <!-- U — Use your intuition -->
+            <div class="attr-group">
+                <div class="attr-group-header">
+                    <span class="attr-letter-badge">U</span>
+                    <span class="attr-group-name">Use your intuition</span>
+                </div>
+                <div class="example-cards">
+                    <button type="button" class="example-card"
+                            onclick="applyExample('intuition', 'Spend 10 minutes listening to what my body needs', 'week', 5)">
+                        <span class="ex-title">Spend 10 minutes listening to what my body needs</span>
+                        <span class="ex-freq">5× per week</span>
+                    </button>
+                    <button type="button" class="example-card"
+                            onclick="applyExample('intuition', 'Journal about what feels right in my health journey', 'week', 5)">
+                        <span class="ex-title">Journal about what feels right in my health journey</span>
+                        <span class="ex-freq">5× per week</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="insp-divider" />
+
+            <!-- P — Positive emotions -->
+            <div class="attr-group">
+                <div class="attr-group-header">
+                    <span class="attr-letter-badge">P</span>
+                    <span class="attr-group-name">Positive emotions</span>
+                </div>
+                <div class="example-cards">
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Positive', 'Write down three things I am grateful for', 'day', 1)">
+                        <span class="ex-title">Write down three things I am grateful for</span>
+                        <span class="ex-freq">Daily</span>
+                    </button>
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Positive', 'Do one activity that brings me genuine joy', 'week', 5)">
+                        <span class="ex-title">Do one activity that brings me genuine joy</span>
+                        <span class="ex-freq">5× per week</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="insp-divider" />
+
+            <!-- E — Exercise every day -->
+            <div class="attr-group">
+                <div class="attr-group-header">
+                    <span class="attr-letter-badge">E</span>
+                    <span class="attr-group-name">Exercise every day</span>
+                </div>
+                <div class="example-cards">
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Exercise', 'Walk outside for 20 minutes', 'week', 5)">
+                        <span class="ex-title">Walk outside for 20 minutes</span>
+                        <span class="ex-freq">5× per week</span>
+                    </button>
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Exercise', 'Complete a gentle stretching or yoga session', 'week', 3)">
+                        <span class="ex-title">Complete a gentle stretching or yoga session</span>
+                        <span class="ex-freq">3× per week</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="insp-divider" />
+
+            <!-- R — Release suppressed emotions -->
+            <div class="attr-group">
+                <div class="attr-group-header">
+                    <span class="attr-letter-badge">R</span>
+                    <span class="attr-group-name">Release suppressed emotions</span>
+                </div>
+                <div class="example-cards">
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Release', 'Write freely in my journal for 10 minutes', 'week', 5)">
+                        <span class="ex-title">Write freely in my journal for 10 minutes</span>
+                        <span class="ex-freq">5× per week</span>
+                    </button>
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Release', 'Practice a breathing or relaxation technique', 'week', 5)">
+                        <span class="ex-title">Practice a breathing or relaxation technique</span>
+                        <span class="ex-freq">5× per week</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="insp-divider" />
+
+            <!-- A — A strong reason(s) to live -->
+            <div class="attr-group">
+                <div class="attr-group-header">
+                    <span class="attr-letter-badge">A</span>
+                    <span class="attr-group-name">A strong reason to live</span>
+                </div>
+                <div class="example-cards">
+                    <button type="button" class="example-card"
+                            onclick="applyExample('reason', 'Write one sentence about my reason to get well', 'week', 5)">
+                        <span class="ex-title">Write one sentence about my reason to get well</span>
+                        <span class="ex-freq">5× per week</span>
+                    </button>
+                    <button type="button" class="example-card"
+                            onclick="applyExample('reason', 'Spend meaningful time with someone I love', 'week', 3)">
+                        <span class="ex-title">Spend meaningful time with someone I love</span>
+                        <span class="ex-freq">3× per week</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="insp-divider" />
+
+            <!-- T — Take action -->
+            <div class="attr-group">
+                <div class="attr-group-header">
+                    <span class="attr-letter-badge">T</span>
+                    <span class="attr-group-name">Take action</span>
+                </div>
+                <div class="example-cards">
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Take action', 'Take one concrete step toward my health goal', 'week', 5)">
+                        <span class="ex-title">Take one concrete step toward my health goal</span>
+                        <span class="ex-freq">5× per week</span>
+                    </button>
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Take action', 'Research one new treatment or wellness approach', 'week', 1)">
+                        <span class="ex-title">Research one new treatment or wellness approach</span>
+                        <span class="ex-freq">1× per week</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="insp-divider" />
+
+            <!-- U — Use herbs & supplements -->
+            <div class="attr-group">
+                <div class="attr-group-header">
+                    <span class="attr-letter-badge">U</span>
+                    <span class="attr-group-name">Use herbs &amp; supplements</span>
+                </div>
+                <div class="example-cards">
+                    <button type="button" class="example-card"
+                            onclick="applyExample('herbs', 'Take my planned supplements consistently', 'day', 1)">
+                        <span class="ex-title">Take my planned supplements consistently</span>
+                        <span class="ex-freq">Daily</span>
+                    </button>
+                    <button type="button" class="example-card"
+                            onclick="applyExample('herbs', 'Prepare and drink a nourishing herbal tea', 'week', 5)">
+                        <span class="ex-title">Prepare and drink a nourishing herbal tea</span>
+                        <span class="ex-freq">5× per week</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="insp-divider" />
+
+            <!-- S — Spiritual connection -->
+            <div class="attr-group">
+                <div class="attr-group-header">
+                    <span class="attr-letter-badge">S</span>
+                    <span class="attr-group-name">Spiritual connection</span>
+                </div>
+                <div class="example-cards">
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Spiritual', 'Meditate, pray, or sit in quiet reflection for 15 minutes', 'week', 5)">
+                        <span class="ex-title">Meditate, pray, or sit in quiet reflection for 15 minutes</span>
+                        <span class="ex-freq">5× per week</span>
+                    </button>
+                    <button type="button" class="example-card"
+                            onclick="applyExample('Spiritual', 'Spend time in nature', 'week', 3)">
+                        <span class="ex-title">Spend time in nature</span>
+                        <span class="ex-freq">3× per week</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- End inspiration panel -->
+
+        <form method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-card">
+
+                <div class="field">
+                    <label>PACT title</label>
+                    <input type="text"
+                           id="pactTitle"
+                           name="Title"
+                           value="@Model.Title"
+                           placeholder="e.g. Refined sugar free days"
+                           required />
+                    <span class="hint">Keep it clear and specific — you'll see this every day.</span>
+                </div>
+
+                <div class="field">
+                    <label>Recuperatus attribute</label>
+                    <select id="attributeSelect" name="AttributeId">
+                        @foreach (var opt in Model.AttributeOptions)
+                        {
+                            <option value="@opt.Value"
+                                    selected="@(opt.Value == Model.AttributeId)">
+                                @opt.Text
+                            </option>
+                        }
+                    </select>
+                    <span class="hint">Which pillar of recovery does this PACT support?</span>
+                </div>
+
+                <hr class="divider" />
+
+                <p class="section-label">How often?</p>
+
+                <div class="row-3">
+                    <div class="field">
+                        <label>Frequency</label>
+                        <select id="frequencyTypeSelect" name="FrequencyTypeId" required>
+                            @foreach (var opt in Model.FrequencyOptions)
+                            {
+                                <option value="@opt.Value"
+                                        selected="@(opt.Value == Model.FrequencyTypeId)">
+                                    @opt.Text
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>How many times</label>
+                        <input type="number"
+                               id="frequencyValueInput"
+                               name="FrequencyValue"
+                               value="@Model.FrequencyValue"
+                               min="1" max="31" />
+                    </div>
+                </div>
+
+                <hr class="divider" />
+
+                <p class="section-label">When?</p>
+
+                <div class="row">
+                    <div class="field">
+                        <label>Start date</label>
+                        <input type="date"
+                               name="StartDate"
+                               value="@Model.StartDate" />
+                    </div>
+                    <div class="field">
+                        <label>End date (optional)</label>
+                        <input type="date"
+                               name="EndDate"
+                               value="@Model.EndDate" />
+                        <span class="hint">Leave blank for an open-ended PACT.</span>
+                    </div>
+                </div>
+
+                <hr class="divider" />
+
+                <div class="field">
+                    <label>Who can see this PACT?</label>
+                    <div class="visibility-options">
+                        <div class="vis-option @(Model.Visibility == "private" ? "selected" : "")"
+                             onclick="setVisibility('private')">
+                            <p>Private</p>
+                            <span>Only you</span>
+                        </div>
+                        <div class="vis-option @(Model.Visibility == "partners_only" ? "selected" : "")"
+                             onclick="setVisibility('partners_only')">
+                            <p>Partners</p>
+                            <span>People you invite</span>
+                        </div>
+                        <div class="vis-option @(Model.Visibility == "public" ? "selected" : "")"
+                             onclick="setVisibility('public')">
+                            <p>Public</p>
+                            <span>Anyone</span>
+                        </div>
+                    </div>
+                    <input type="hidden" name="Visibility" id="visibility-input"
+                           value="@Model.Visibility" />
+                </div>
+
+                <hr class="divider" />
+
+                <div class="actions">
+                    <a href="/dashboard" class="btn-ghost">Cancel</a>
+                    <button type="submit" class="btn">Create PACT</button>
+                </div>
+
+            </div>
+        </form>
+        }
+    </div>
+
+    <script>
+        function setVisibility(val) {
+            document.getElementById('visibility-input').value = val;
+            document.querySelectorAll('.vis-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        function toggleInspiration(btn) {
+            const panel = document.getElementById('inspirationPanel');
+            const icon = btn.querySelector('.toggle-icon');
+            const isOpen = panel.style.display === 'block';
+            panel.style.display = isOpen ? 'none' : 'block';
+            icon.textContent = isOpen ? '›' : '↑';
+        }
+
+        // Pre-fill the form from an example card.
+        // attrSearch — unique substring of the attribute full_name to match in the dropdown
+        // freqSearch — 'day' or 'week' to match against the frequency type label
+        // freqValue  — integer for the "how many times" field
+        function applyExample(attrSearch, title, freqSearch, freqValue) {
+            // Title
+            document.getElementById('pactTitle').value = title;
+
+            // Attribute — find the option whose text contains attrSearch (case-insensitive)
+            const attrSelect = document.getElementById('attributeSelect');
+            const search = attrSearch.toLowerCase();
+            for (const opt of attrSelect.options) {
+                if (opt.text.toLowerCase().includes(search)) {
+                    attrSelect.value = opt.value;
+                    break;
+                }
+            }
+
+            // Frequency type — find option whose text contains 'day' or 'week'
+            const freqSelect = document.getElementById('frequencyTypeSelect');
+            const freqSearchLower = freqSearch.toLowerCase();
+            for (const opt of freqSelect.options) {
+                if (opt.value && opt.text.toLowerCase().includes(freqSearchLower)) {
+                    freqSelect.value = opt.value;
+                    break;
+                }
+            }
+
+            // Frequency value
+            document.getElementById('frequencyValueInput').value = freqValue;
+
+            // Close the panel
+            const panel = document.getElementById('inspirationPanel');
+            panel.style.display = 'none';
+            document.querySelector('.inspiration-toggle .toggle-icon').textContent = '›';
+
+            // Scroll to and highlight the title field
+            const titleEl = document.getElementById('pactTitle');
+            titleEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            titleEl.focus();
+            titleEl.select();
+        }
+    </script>
+</body>
+</html>
